@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Literal, Optional, Union
 
+from ._codes import ErrorCode
+
 Version = Union[Literal[4], Literal[6], Literal["any"]]
 
 ASCII_DIGITS = frozenset("0123456789")
@@ -13,10 +15,14 @@ _ASCII_WHITESPACE = frozenset(" \t\n\r\x0b\x0c")
 
 @dataclass(frozen=True)
 class ValidationResult:
-    """Outcome of a validation. Truthy when valid."""
+    """Outcome of a validation. Truthy when valid.
+
+    ``code`` is None exactly when the result is valid. Type checkers can't narrow it from
+    ``if not result``, so test ``if result.code is not None`` to get it typed as :data:`ErrorCode`.
+    """
 
     valid: bool
-    code: Optional[str] = None
+    code: Optional[ErrorCode] = None
     details: Dict[str, Any] = field(default_factory=dict)
 
     def __bool__(self) -> bool:
@@ -26,7 +32,7 @@ class ValidationResult:
 class Invalid(Exception):
     """Internal signal for a validation failure; converted to a ValidationResult."""
 
-    def __init__(self, code: str, details: Optional[Dict[str, Any]] = None) -> None:
+    def __init__(self, code: ErrorCode, details: Optional[Dict[str, Any]] = None) -> None:
         super().__init__(code)
         self.code = code
         self.details = details or {}

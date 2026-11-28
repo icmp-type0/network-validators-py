@@ -13,7 +13,7 @@ def check_ip(value: str, version: Any, allow_zone_id: bool) -> Address:
     try:
         addr = parse_ip(value)
     except AddressError as e:
-        raise Invalid(f"ip.{e.kind}") from None
+        raise Invalid("ip.leading_zero" if e.kind == "leading_zero" else "ip.invalid") from None
     check_version_matches("ip", version, addr.version)
     if addr.zone is not None and not allow_zone_id:
         raise Invalid("ip.zone_id_not_allowed")

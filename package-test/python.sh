@@ -28,7 +28,7 @@ echo "== check contents"
 
 echo "== install the wheel into a fresh venv"
 "$py" -m venv "$work/venv"
-"$work/venv/bin/python" -m pip install --quiet --disable-pip-version-check "$dist/"*.whl pytest
+"$work/venv/bin/python" -m pip install --quiet --disable-pip-version-check "$dist/"*.whl pytest mypy
 location="$(cd "$work" && "$work/venv/bin/python" -I -c 'import network_validators; print(network_validators.__file__)')"
 case "$location" in
   "$work/venv/"*) echo "imported from $location" ;;
@@ -39,3 +39,7 @@ echo "== run the spec tests against the installed package"
 mkdir "$work/tests"
 cp "$pkg/tests/test_spec.py" "$work/tests/"
 (cd "$work" && NV_SPEC_DIR="$root/spec" "$work/venv/bin/python" -I -m pytest -q -p no:cacheprovider tests)
+
+echo "== type-check code that uses the installed package (mypy --strict)"
+cp "$root/package-test/py/typed_usage.py" "$work/"
+(cd "$work" && "$work/venv/bin/python" -I -m mypy --strict --no-incremental typed_usage.py)

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ._codes import ERROR_CODES, ErrorCode
 from ._core import ValidationResult
 from .domain import validate_fqdn, validate_host, validate_hostname
 from .ip import validate_ip_address, validate_private_ip_address
@@ -24,7 +25,7 @@ from .relations import (
 )
 from .subnet import validate_netmask, validate_private_subnet, validate_subnet
 
-__version__ = "0.1.0rc1"
+__version__ = "0.1.0"
 SPEC_VERSION = "0.1.0"
 
 
@@ -100,8 +101,47 @@ def is_mac_address(value: Any, **options: Any) -> bool:
     return validate_mac_address(value, **options).valid
 
 
+# Listed explicitly: type checkers can't read a computed __all__, and under
+# mypy --strict they would treat every validator as not exported.
 __all__ = [
+    "ERROR_CODES",
+    "ErrorCode",
     "SPEC_VERSION",
     "ValidationResult",
-    *[name for name in dict(globals()) if name.startswith(("validate_", "is_"))],
+    "is_fqdn",
+    "is_host",
+    "is_hostname",
+    "is_ip_address",
+    "is_ip_in_subnets",
+    "is_ip_not_in_subnets",
+    "is_ip_range",
+    "is_ip_range_not_overlapping",
+    "is_mac_address",
+    "is_netmask",
+    "is_port",
+    "is_port_list",
+    "is_port_range",
+    "is_private_ip_address",
+    "is_private_subnet",
+    "is_subnet",
+    "is_subnet_in_subnets",
+    "is_subnet_not_overlapping",
+    "validate_fqdn",
+    "validate_host",
+    "validate_hostname",
+    "validate_ip_address",
+    "validate_ip_in_subnets",
+    "validate_ip_not_in_subnets",
+    "validate_ip_range",
+    "validate_ip_range_not_overlapping",
+    "validate_mac_address",
+    "validate_netmask",
+    "validate_port",
+    "validate_port_list",
+    "validate_port_range",
+    "validate_private_ip_address",
+    "validate_private_subnet",
+    "validate_subnet",
+    "validate_subnet_in_subnets",
+    "validate_subnet_not_overlapping",
 ]

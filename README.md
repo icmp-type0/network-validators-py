@@ -6,12 +6,12 @@ Validators for network-related input: IP addresses, subnets, IP ranges, hostname
 - Strict about common traps: IPv4 leading zeros (CVE-2021-29921), non-ASCII digits, surrounding whitespace, IPv6 zone IDs.
 - Behaves the same as the [TypeScript package](https://www.npmjs.com/package/network-validators). Both follow one [specification](https://github.com/icmp-type0/network-validators-py/blob/main/spec/SPEC.md) and run the same test cases.
 
-> Status: 0.1.0 release candidate. Changes are listed in the [changelog](https://github.com/icmp-type0/network-validators-py/blob/main/CHANGELOG.md).
+> Status: 0.1. Before 1.0, a minor version (0.2, 0.3, …) may include breaking changes. Every change is listed in the [changelog](https://github.com/icmp-type0/network-validators-py/blob/main/CHANGELOG.md).
 
 ## Install
 
 ```sh
-pip install --pre network-validators   # --pre while 0.1.0 is a release candidate
+pip install network-validators
 ```
 
 ## Usage
@@ -35,16 +35,20 @@ is_host("example.com")  # True
 Map codes to your own messages:
 
 ```python
-MESSAGES = {
+from network_validators import ErrorCode, validate_subnet
+
+MESSAGES: dict[ErrorCode, str] = {
     "empty": "This field is required.",
     "subnet.host_bits_set": "Did you mean {network}?",
     "port.out_of_range": "Port must be between {min} and {max}.",
 }
 
 r = validate_subnet(value, allow_host_bits=False)
-if not r:
+if r.code is not None:  # same as `if not r`, and type checkers then see code as an ErrorCode
     message = MESSAGES.get(r.code, "Invalid value.").format(**r.details)
 ```
+
+`ErrorCode` is a `Literal` type of every code, so a type checker flags a misspelled code in your map. `ERROR_CODES` lists them at runtime, for example to check that a message catalog covers them all.
 
 Empty strings fail with code `empty`. If a field is optional, skip validation when it's empty.
 

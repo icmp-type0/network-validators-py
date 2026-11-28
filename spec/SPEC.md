@@ -35,6 +35,8 @@ Every validator takes a value and an optional set of options, and returns a **re
 
 Error codes are stable API. Renaming or removing a code is a breaking change. Error **messages** are not part of this library: callers map codes to their own text.
 
+Each implementation exports every code in [`codes.json`](codes.json), in the same order, as `ERROR_CODES`, together with a type `ErrorCode` for them.
+
 ### 1.3 Configuration errors
 
 Invalid options (an unknown `version`, a malformed entry in `subnets`, an unknown MAC format, …) are programming errors, not validation failures. They MUST raise (Python: `ValueError` or `TypeError`; TypeScript: `TypeError` or `RangeError`). Configuration errors are raised even when the value itself would be rejected first.

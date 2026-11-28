@@ -24,7 +24,8 @@ def _spec_dir() -> Path:
 
 
 SPEC_DIR = _spec_dir()
-CODES = set(json.loads((SPEC_DIR / "codes.json").read_text(encoding="utf-8"))["codes"])
+CODES_IN_ORDER = list(json.loads((SPEC_DIR / "codes.json").read_text(encoding="utf-8"))["codes"])
+CODES = set(CODES_IN_ORDER)
 CASE_FILES = sorted((SPEC_DIR / "cases").glob("*.json"))
 
 
@@ -59,6 +60,15 @@ def test_case(validator, case):
     assert result.code == case["code"], result
     if "details" in case:
         assert result.details == case["details"]
+
+
+def test_error_codes_match_codes_json():
+    assert list(nv.ERROR_CODES) == list(CODES_IN_ORDER)
+
+
+def test_all_lists_every_public_name():
+    public = {n for n in dir(nv) if n.startswith(("validate_", "is_"))} | {"ERROR_CODES", "ErrorCode", "SPEC_VERSION", "ValidationResult"}
+    assert set(nv.__all__) == public
 
 
 def test_every_validator_has_is_form():

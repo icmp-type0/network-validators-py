@@ -5,8 +5,9 @@ from __future__ import annotations
 
 import string
 from dataclasses import dataclass
-from typing import Any, List, Optional, Sequence
+from typing import Any, Dict, List, Literal, Optional, Sequence
 
+from ._codes import ErrorCode
 from ._core import Invalid, is_ascii_digits
 
 _HEX = frozenset("0123456789abcdefABCDEF")
@@ -16,7 +17,7 @@ _ZONE_CHARS = frozenset(string.ascii_letters + string.digits + "._~-")
 class AddressError(Exception):
     """kind is 'invalid' or 'leading_zero'."""
 
-    def __init__(self, kind: str = "invalid") -> None:
+    def __init__(self, kind: Literal["invalid", "leading_zero"] = "invalid") -> None:
         super().__init__(kind)
         self.kind = kind
 
@@ -163,9 +164,12 @@ def format_network(net: Network) -> str:
 # --- subnets (SPEC §4.2) -------------------------------------------------------
 
 
-def check_version_matches(prefix: str, version: Any, actual: int) -> None:
+_WRONG_VERSION: Dict[str, ErrorCode] = {"ip": "ip.wrong_version", "subnet": "subnet.wrong_version", "range": "range.wrong_version"}
+
+
+def check_version_matches(prefix: Literal["ip", "subnet", "range"], version: Any, actual: int) -> None:
     if version != "any" and actual != version:
-        raise Invalid(f"{prefix}.wrong_version", {"version": actual})
+        raise Invalid(_WRONG_VERSION[prefix], {"version": actual})
 
 
 def parse_subnet(

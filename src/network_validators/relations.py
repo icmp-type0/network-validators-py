@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Any, Sequence
+from typing import Any, List, Sequence, Tuple
 
-from ._addr import in_network, parse_subnet, parse_subnet_list
+from ._addr import Network, in_network, parse_subnet, parse_subnet_list
 from ._core import Invalid, ValidationResult, Version, check_common, check_version, run
 from .ip import check_ip
 from .ip_range import parse_range
 
 
-def _entries(subnets: Sequence[str]) -> list:
+def _entries(subnets: Sequence[str]) -> List[Tuple[str, Network]]:
     return list(zip(subnets, parse_subnet_list("subnets", subnets)))
 
 
