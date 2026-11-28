@@ -1,0 +1,376 @@
+{
+  "validator": "subnet",
+  "cases": [
+    {
+      "description": "IPv4 CIDR",
+      "input": "10.0.0.0/8",
+      "valid": true
+    },
+    {
+      "description": "IPv4 /24",
+      "input": "192.168.1.0/24",
+      "valid": true
+    },
+    {
+      "description": "slash netmask",
+      "input": "192.168.1.0/255.255.255.0",
+      "valid": true
+    },
+    {
+      "description": "space netmask",
+      "input": "192.168.1.0 255.255.255.0",
+      "valid": true
+    },
+    {
+      "description": "/0",
+      "input": "0.0.0.0/0",
+      "valid": true
+    },
+    {
+      "description": "/32 host",
+      "input": "10.0.0.5/32",
+      "valid": true
+    },
+    {
+      "description": "host bits allowed by default",
+      "input": "10.0.0.5/24",
+      "valid": true
+    },
+    {
+      "description": "IPv6 /32",
+      "input": "2001:db8::/32",
+      "valid": true
+    },
+    {
+      "description": "IPv6 /0",
+      "input": "::/0",
+      "valid": true
+    },
+    {
+      "description": "IPv6 /128 uppercase",
+      "input": "2001:DB8::1/128",
+      "valid": true
+    },
+    {
+      "description": "number is not a string",
+      "input": 1234,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "null is not a string",
+      "input": null,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty string",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "leading space",
+      "input": " 10.0.0.0/8",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing newline",
+      "input": "10.0.0.0/8\n",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "no prefix",
+      "input": "10.0.0.0",
+      "valid": false,
+      "code": "subnet.invalid"
+    },
+    {
+      "description": "empty prefix",
+      "input": "10.0.0.0/",
+      "valid": false,
+      "code": "subnet.invalid"
+    },
+    {
+      "description": "empty address",
+      "input": "/24",
+      "valid": false,
+      "code": "subnet.invalid"
+    },
+    {
+      "description": "two slashes",
+      "input": "10.0.0.0/24/8",
+      "valid": false,
+      "code": "subnet.invalid"
+    },
+    {
+      "description": "space with prefix length",
+      "input": "10.0.0.0 24",
+      "valid": false,
+      "code": "subnet.invalid"
+    },
+    {
+      "description": "two spaces",
+      "input": "10.0.0.0  255.0.0.0",
+      "valid": false,
+      "code": "subnet.invalid"
+    },
+    {
+      "description": "tab separator",
+      "input": "10.0.0.0\t255.0.0.0",
+      "valid": false,
+      "code": "subnet.invalid"
+    },
+    {
+      "description": "bad address",
+      "input": "10.0.0.256/24",
+      "valid": false,
+      "code": "subnet.invalid_address"
+    },
+    {
+      "description": "leading zero address",
+      "input": "010.0.0.0/8",
+      "valid": false,
+      "code": "subnet.invalid_address"
+    },
+    {
+      "description": "zone in address",
+      "input": "fe80::%eth0/64",
+      "valid": false,
+      "code": "subnet.invalid_address"
+    },
+    {
+      "description": "name as address",
+      "input": "foo/24",
+      "valid": false,
+      "code": "subnet.invalid_address"
+    },
+    {
+      "description": "prefix 33",
+      "input": "10.0.0.0/33",
+      "valid": false,
+      "code": "subnet.invalid_prefix"
+    },
+    {
+      "description": "prefix with leading zero",
+      "input": "10.0.0.0/024",
+      "valid": false,
+      "code": "subnet.invalid_prefix"
+    },
+    {
+      "description": "negative prefix",
+      "input": "10.0.0.0/-1",
+      "valid": false,
+      "code": "subnet.invalid_prefix"
+    },
+    {
+      "description": "prefix with letters",
+      "input": "10.0.0.0/2a",
+      "valid": false,
+      "code": "subnet.invalid_prefix"
+    },
+    {
+      "description": "IPv6 prefix 129",
+      "input": "2001:db8::/129",
+      "valid": false,
+      "code": "subnet.invalid_prefix"
+    },
+    {
+      "description": "non-ASCII prefix digits",
+      "input": "10.0.0.0/٢٤",
+      "valid": false,
+      "code": "subnet.invalid_prefix"
+    },
+    {
+      "description": "non-contiguous netmask",
+      "input": "10.0.0.0/255.0.255.0",
+      "valid": false,
+      "code": "subnet.invalid_netmask"
+    },
+    {
+      "description": "netmask with leading zeros",
+      "input": "10.0.0.0/255.255.255.00",
+      "valid": false,
+      "code": "subnet.invalid_netmask"
+    },
+    {
+      "description": "netmask on IPv6",
+      "input": "2001:db8::/255.255.0.0",
+      "valid": false,
+      "code": "subnet.invalid_netmask"
+    },
+    {
+      "description": "netmask not allowed",
+      "input": "10.0.0.0/255.0.0.0",
+      "options": {
+        "allow_netmask": false
+      },
+      "valid": false,
+      "code": "subnet.netmask_not_allowed"
+    },
+    {
+      "description": "space netmask not allowed",
+      "input": "10.0.0.0 255.0.0.0",
+      "options": {
+        "allow_netmask": false
+      },
+      "valid": false,
+      "code": "subnet.netmask_not_allowed"
+    },
+    {
+      "description": "netmask_not_allowed before invalid_netmask",
+      "input": "2001:db8::/255.255.0.0",
+      "options": {
+        "allow_netmask": false
+      },
+      "valid": false,
+      "code": "subnet.netmask_not_allowed"
+    },
+    {
+      "description": "CIDR fine when netmask not allowed",
+      "input": "10.0.0.0/8",
+      "options": {
+        "allow_netmask": false
+      },
+      "valid": true
+    },
+    {
+      "description": "IPv4 when IPv6 required",
+      "input": "10.0.0.0/8",
+      "options": {
+        "version": 6
+      },
+      "valid": false,
+      "code": "subnet.wrong_version",
+      "details": {
+        "version": 4
+      }
+    },
+    {
+      "description": "IPv6 when IPv4 required",
+      "input": "2001:db8::/32",
+      "options": {
+        "version": 4
+      },
+      "valid": false,
+      "code": "subnet.wrong_version",
+      "details": {
+        "version": 6
+      }
+    },
+    {
+      "description": "network address when host bits forbidden",
+      "input": "10.0.0.0/8",
+      "options": {
+        "allow_host_bits": false
+      },
+      "valid": true
+    },
+    {
+      "description": "host bits set",
+      "input": "10.0.0.5/24",
+      "options": {
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.host_bits_set",
+      "details": {
+        "network": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "host bits with space netmask",
+      "input": "192.168.1.130 255.255.255.128",
+      "options": {
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.host_bits_set",
+      "details": {
+        "network": "192.168.1.128/25"
+      }
+    },
+    {
+      "description": "host bits with /0",
+      "input": "10.0.0.1/0",
+      "options": {
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.host_bits_set",
+      "details": {
+        "network": "0.0.0.0/0"
+      }
+    },
+    {
+      "description": "IPv6 host bits",
+      "input": "2001:db8::1/64",
+      "options": {
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.host_bits_set",
+      "details": {
+        "network": "2001:db8::/64"
+      }
+    },
+    {
+      "description": "IPv6 canonical form compresses the longest zero run",
+      "input": "2001:db8:0:0:1:0:0:1/96",
+      "options": {
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.host_bits_set",
+      "details": {
+        "network": "2001:db8:0:0:1::/96"
+      }
+    },
+    {
+      "description": "IPv6 canonical form compresses the first run on a tie",
+      "input": "1:0:0:1:0:0:1:1/112",
+      "options": {
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.host_bits_set",
+      "details": {
+        "network": "1::1:0:0:1:0/112"
+      }
+    },
+    {
+      "description": "IPv6 canonical form does not compress a single zero group",
+      "input": "1:0:2:3:4:5:6:7/127",
+      "options": {
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.host_bits_set",
+      "details": {
+        "network": "1:0:2:3:4:5:6:6/127"
+      }
+    },
+    {
+      "description": "IPv6 /0 with host bits",
+      "input": "::1/0",
+      "options": {
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.host_bits_set",
+      "details": {
+        "network": "::/0"
+      }
+    },
+    {
+      "description": "version 'v4'",
+      "input": "10.0.0.0/8",
+      "options": {
+        "version": "v4"
+      },
+      "raises": true
+    }
+  ]
+}

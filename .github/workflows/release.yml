@@ -1,0 +1,109 @@
+name: Release
+
+# Pushing a tag like v0.1.0 (or v0.2.0-rc.1; tags use the npm form of the
+# version, the same tag in both implementation repositories) releases the package:
+#   build   check the version, run the tests, build the sdist and wheel once,
+#           and test those exact files
+#   pypi    publish them with trusted publishing; waits for approval in the
+#           "pypi" environment
+#   github  create the GitHub Release with the CHANGELOG notes and the files
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Check the tag
+        id: meta
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          python scripts/check_versions.py --tag "$GITHUB_REF_NAME"
+          version="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/network_validators/__init__.py)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "${GITHUB_REF_NAME#v}" =~ [a-z] ]]; then echo "prerelease=true"; else echo "prerelease=false"; fi >> "$GITHUB_OUTPUT"
+          mkdir -p out
+          python scripts/release_notes.py "$GITHUB_REF_NAME" > out/notes.md
+
+      - name: Test
+        run: |
+          pip install -e '.[test]' build
+          pytest
+      - name: Build
+        run: |
+          python -m build --outdir out/python .
+          ls -l out/python
+      - name: Test the built files
+        run: package-test/python.sh python out/python
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: out/python/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notes
+          path: out/notes.md
+          if-no-files-found: error
+
+  pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/network-validators/${{ needs.build.outputs.version }}/
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true # so a re-run after a partial release succeeds
+
+  github:
+    needs: [build, pypi]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out/
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+        run: |
+          flags=()
+          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file out/notes/notes.md \
+            --verify-tag \
+            "${flags[@]}" \
+            out/python-dist/*

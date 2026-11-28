@@ -1,0 +1,184 @@
+{
+  "validator": "host",
+  "cases": [
+    {
+      "description": "FQDN",
+      "input": "example.com",
+      "valid": true
+    },
+    {
+      "description": "single label by default",
+      "input": "server1",
+      "valid": true
+    },
+    {
+      "description": "IPv4",
+      "input": "192.0.2.1",
+      "valid": true
+    },
+    {
+      "description": "IPv6",
+      "input": "2001:db8::1",
+      "valid": true
+    },
+    {
+      "description": "name with numeric labels",
+      "input": "1.2.3.4.example.com",
+      "valid": true
+    },
+    {
+      "description": "name starting with digit",
+      "input": "1e100.net",
+      "valid": true
+    },
+    {
+      "description": "number is not a string",
+      "input": 1234,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "null is not a string",
+      "input": null,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty string",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "leading space",
+      "input": " example.com",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing newline",
+      "input": "example.com\n",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "single label not allowed",
+      "input": "server1",
+      "options": {
+        "allow_single_label": false
+      },
+      "valid": false,
+      "code": "domain.single_label"
+    },
+    {
+      "description": "IPv4 leading zero",
+      "input": "010.0.0.1",
+      "valid": false,
+      "code": "ip.leading_zero"
+    },
+    {
+      "description": "three numeric parts is an invalid IP",
+      "input": "1.2.3",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "octet over 255",
+      "input": "256.1.1.1",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "IP trailing dot",
+      "input": "1.2.3.4.",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "colon makes it an IP",
+      "input": "a:b",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "private rejected",
+      "input": "10.0.0.1",
+      "options": {
+        "allow_private": false
+      },
+      "valid": false,
+      "code": "ip.private"
+    },
+    {
+      "description": "unspecified rejected",
+      "input": "0.0.0.0",
+      "options": {
+        "allow_unspecified": false
+      },
+      "valid": false,
+      "code": "ip.unspecified"
+    },
+    {
+      "description": "IPv6 when version 4",
+      "input": "::1",
+      "options": {
+        "version": 4
+      },
+      "valid": false,
+      "code": "ip.wrong_version",
+      "details": {
+        "version": 6
+      }
+    },
+    {
+      "description": "version does not affect names",
+      "input": "example.com",
+      "options": {
+        "version": 4
+      },
+      "valid": true
+    },
+    {
+      "description": "zone not allowed",
+      "input": "fe80::1%eth0",
+      "valid": false,
+      "code": "ip.zone_id_not_allowed"
+    },
+    {
+      "description": "zone allowed",
+      "input": "fe80::1%eth0",
+      "options": {
+        "allow_zone_id": true
+      },
+      "valid": true
+    },
+    {
+      "description": "wildcard allowed",
+      "input": "*.example.com",
+      "options": {
+        "allow_wildcard": true
+      },
+      "valid": true
+    },
+    {
+      "description": "wildcard not allowed",
+      "input": "*.example.com",
+      "valid": false,
+      "code": "domain.wildcard_not_allowed"
+    },
+    {
+      "description": "bad name",
+      "input": "-bad.com",
+      "valid": false,
+      "code": "domain.hyphen_position"
+    },
+    {
+      "description": "unknown option",
+      "input": "example.com",
+      "options": {
+        "allow_ipv4": true
+      },
+      "raises": true
+    }
+  ]
+}

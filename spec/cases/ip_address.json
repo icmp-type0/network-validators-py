@@ -1,0 +1,483 @@
+{
+  "validator": "ip_address",
+  "cases": [
+    {
+      "description": "plain IPv4",
+      "input": "192.0.2.1",
+      "valid": true
+    },
+    {
+      "description": "IPv4 all zeros",
+      "input": "0.0.0.0",
+      "valid": true
+    },
+    {
+      "description": "IPv4 broadcast",
+      "input": "255.255.255.255",
+      "valid": true
+    },
+    {
+      "description": "IPv6 compressed",
+      "input": "2001:db8::1",
+      "valid": true
+    },
+    {
+      "description": "IPv6 uppercase",
+      "input": "2001:DB8::1",
+      "valid": true
+    },
+    {
+      "description": "IPv6 full form with leading zeros in groups",
+      "input": "2001:0db8:0000:0000:0000:0000:0000:0001",
+      "valid": true
+    },
+    {
+      "description": "IPv6 unspecified",
+      "input": "::",
+      "valid": true
+    },
+    {
+      "description": "IPv6 loopback",
+      "input": "::1",
+      "valid": true
+    },
+    {
+      "description": "IPv6 trailing compression of one group",
+      "input": "1:2:3:4:5:6:7::",
+      "valid": true
+    },
+    {
+      "description": "IPv6 leading compression of one group",
+      "input": "::2:3:4:5:6:7:8",
+      "valid": true
+    },
+    {
+      "description": "IPv4-mapped IPv6",
+      "input": "::ffff:192.0.2.1",
+      "valid": true
+    },
+    {
+      "description": "IPv6 with embedded IPv4, no compression",
+      "input": "1:2:3:4:5:6:192.0.2.1",
+      "valid": true
+    },
+    {
+      "description": "number is not a string",
+      "input": 1234,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "null is not a string",
+      "input": null,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty string",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "leading space",
+      "input": " 192.0.2.1",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing newline",
+      "input": "192.0.2.1\n",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "boolean is not a string",
+      "input": true,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "octet over 255",
+      "input": "256.0.0.1",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "three octets",
+      "input": "1.2.3",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "five octets",
+      "input": "1.2.3.4.5",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "empty octet",
+      "input": "1..2.3",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "letters",
+      "input": "a.b.c.d",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "negative octet",
+      "input": "1.2.3.-4",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "plus sign",
+      "input": "+1.2.3.4",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "hex octet",
+      "input": "0x7f.0.0.1",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "four-digit octet",
+      "input": "1.2.3.0004",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "non-ASCII digits",
+      "input": "١.٢.٣.٤",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "leading zero in first octet",
+      "input": "010.0.0.1",
+      "valid": false,
+      "code": "ip.leading_zero"
+    },
+    {
+      "description": "leading zero in last octet",
+      "input": "1.2.3.04",
+      "valid": false,
+      "code": "ip.leading_zero"
+    },
+    {
+      "description": "double zero octet",
+      "input": "1.2.3.00",
+      "valid": false,
+      "code": "ip.leading_zero"
+    },
+    {
+      "description": "over 255 wins over leading zero",
+      "input": "010.0.0.256",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "IPv4 with zone",
+      "input": "1.2.3.4%eth0",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "nine IPv6 groups",
+      "input": "1:2:3:4:5:6:7:8:9",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "seven IPv6 groups without compression",
+      "input": "1:2:3:4:5:6:7",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "eight groups plus compression",
+      "input": "1:2:3:4:5:6:7:8::",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "double compression",
+      "input": "1::2::3",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "triple colon",
+      "input": "1:::2",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "only triple colon",
+      "input": ":::",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "five hex digits in a group",
+      "input": "12345::",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "non-hex group",
+      "input": "gggg::",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "single leading colon",
+      "input": ":1::",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "single trailing colon",
+      "input": "1::2:",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "embedded IPv4 not at the end",
+      "input": "1.2.3.4::",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "embedded IPv4 with leading zero",
+      "input": "::ffff:1.2.3.04",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "embedded IPv4 makes nine groups",
+      "input": "1:2:3:4:5:6:7:1.2.3.4",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "empty zone",
+      "input": "fe80::1%",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "zone with space",
+      "input": "fe80::1%eth 0",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "zone not allowed by default",
+      "input": "fe80::1%eth0",
+      "valid": false,
+      "code": "ip.zone_id_not_allowed"
+    },
+    {
+      "description": "zone allowed",
+      "input": "fe80::1%eth0",
+      "options": {
+        "allow_zone_id": true
+      },
+      "valid": true
+    },
+    {
+      "description": "numeric zone allowed",
+      "input": "fe80::1%25",
+      "options": {
+        "allow_zone_id": true
+      },
+      "valid": true
+    },
+    {
+      "description": "IPv4 with version 4",
+      "input": "192.0.2.1",
+      "options": {
+        "version": 4
+      },
+      "valid": true
+    },
+    {
+      "description": "IPv6 with version 6",
+      "input": "2001:db8::1",
+      "options": {
+        "version": 6
+      },
+      "valid": true
+    },
+    {
+      "description": "IPv6 when version 4 is required",
+      "input": "2001:db8::1",
+      "options": {
+        "version": 4
+      },
+      "valid": false,
+      "code": "ip.wrong_version",
+      "details": {
+        "version": 6
+      }
+    },
+    {
+      "description": "IPv4 when version 6 is required",
+      "input": "192.0.2.1",
+      "options": {
+        "version": 6
+      },
+      "valid": false,
+      "code": "ip.wrong_version",
+      "details": {
+        "version": 4
+      }
+    },
+    {
+      "description": "IPv4 unspecified rejected",
+      "input": "0.0.0.0",
+      "options": {
+        "allow_unspecified": false
+      },
+      "valid": false,
+      "code": "ip.unspecified"
+    },
+    {
+      "description": "IPv6 unspecified rejected",
+      "input": "::",
+      "options": {
+        "allow_unspecified": false
+      },
+      "valid": false,
+      "code": "ip.unspecified"
+    },
+    {
+      "description": "IPv6 unspecified full form rejected",
+      "input": "0:0:0:0:0:0:0:0",
+      "options": {
+        "allow_unspecified": false
+      },
+      "valid": false,
+      "code": "ip.unspecified"
+    },
+    {
+      "description": "version check runs before unspecified check",
+      "input": "0.0.0.0",
+      "options": {
+        "version": 6,
+        "allow_unspecified": false
+      },
+      "valid": false,
+      "code": "ip.wrong_version",
+      "details": {
+        "version": 4
+      }
+    },
+    {
+      "description": "10/8 is private",
+      "input": "10.1.2.3",
+      "options": {
+        "allow_private": false
+      },
+      "valid": false,
+      "code": "ip.private"
+    },
+    {
+      "description": "172.16/12 upper edge is private",
+      "input": "172.31.255.255",
+      "options": {
+        "allow_private": false
+      },
+      "valid": false,
+      "code": "ip.private"
+    },
+    {
+      "description": "172.32.0.0 is not private",
+      "input": "172.32.0.0",
+      "options": {
+        "allow_private": false
+      },
+      "valid": true
+    },
+    {
+      "description": "192.168/16 is private",
+      "input": "192.168.0.1",
+      "options": {
+        "allow_private": false
+      },
+      "valid": false,
+      "code": "ip.private"
+    },
+    {
+      "description": "ULA is private",
+      "input": "fd00::1",
+      "options": {
+        "allow_private": false
+      },
+      "valid": false,
+      "code": "ip.private"
+    },
+    {
+      "description": "link-local IPv6 is not private in v0.1",
+      "input": "fe80::1",
+      "options": {
+        "allow_private": false
+      },
+      "valid": true
+    },
+    {
+      "description": "loopback is not private in v0.1",
+      "input": "127.0.0.1",
+      "options": {
+        "allow_private": false
+      },
+      "valid": true
+    },
+    {
+      "description": "IPv4-mapped private is not private",
+      "input": "::ffff:10.0.0.1",
+      "options": {
+        "allow_private": false
+      },
+      "valid": true
+    },
+    {
+      "description": "version 5",
+      "input": "1.2.3.4",
+      "options": {
+        "version": 5
+      },
+      "raises": true
+    },
+    {
+      "description": "version as string '4'",
+      "input": "1.2.3.4",
+      "options": {
+        "version": "4"
+      },
+      "raises": true
+    },
+    {
+      "description": "unknown option",
+      "input": "1.2.3.4",
+      "options": {
+        "allow_foo": true
+      },
+      "raises": true
+    },
+    {
+      "description": "config error wins over value error",
+      "input": "",
+      "options": {
+        "version": 5
+      },
+      "raises": true
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "validator": "ip_not_in_subnets",
+  "cases": [
+    {
+      "description": "outside",
+      "input": "11.0.0.1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8",
+          "10.1.0.0/16"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "first match is reported",
+      "input": "10.1.2.3",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8",
+          "10.1.0.0/16"
+        ]
+      },
+      "valid": false,
+      "code": "ip.in_subnet",
+      "details": {
+        "subnet": "10.0.0.0/8"
+      }
+    },
+    {
+      "description": "entry reported exactly as given",
+      "input": "192.168.1.9",
+      "options": {
+        "subnets": [
+          "192.168.1.0 255.255.255.0"
+        ]
+      },
+      "valid": false,
+      "code": "ip.in_subnet",
+      "details": {
+        "subnet": "192.168.1.0 255.255.255.0"
+      }
+    },
+    {
+      "description": "other family never matches",
+      "input": "10.0.0.1",
+      "options": {
+        "subnets": [
+          "::/0"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "IPv6 match",
+      "input": "::1",
+      "options": {
+        "subnets": [
+          "::/0"
+        ]
+      },
+      "valid": false,
+      "code": "ip.in_subnet",
+      "details": {
+        "subnet": "::/0"
+      }
+    },
+    {
+      "description": "empty list",
+      "input": "10.0.0.1",
+      "options": {
+        "subnets": []
+      },
+      "valid": true
+    },
+    {
+      "description": "invalid value",
+      "input": "1.2.3",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ]
+      },
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "non-list subnets",
+      "input": "10.0.0.1",
+      "options": {
+        "subnets": "10.0.0.0/8"
+      },
+      "raises": true
+    }
+  ]
+}

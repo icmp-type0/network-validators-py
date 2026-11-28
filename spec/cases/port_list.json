@@ -1,0 +1,166 @@
+{
+  "validator": "port_list",
+  "cases": [
+    {
+      "description": "single port",
+      "input": "80",
+      "valid": true
+    },
+    {
+      "description": "two ports",
+      "input": "80,443",
+      "valid": true
+    },
+    {
+      "description": "ports and range with spaces",
+      "input": "80, 443 , 8000-8080",
+      "valid": true
+    },
+    {
+      "description": "zero allowed",
+      "input": "0,80",
+      "options": {
+        "allow_zero": true
+      },
+      "valid": true
+    },
+    {
+      "description": "number is not a string",
+      "input": 1234,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "null is not a string",
+      "input": null,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty string",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "leading space",
+      "input": " 80,443",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing newline",
+      "input": "80,443\n",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "empty middle item",
+      "input": "80,,443",
+      "valid": false,
+      "code": "port_list.empty_item",
+      "details": {
+        "index": 1
+      }
+    },
+    {
+      "description": "trailing comma",
+      "input": "80,",
+      "valid": false,
+      "code": "port_list.empty_item",
+      "details": {
+        "index": 1
+      }
+    },
+    {
+      "description": "leading comma",
+      "input": ",80",
+      "valid": false,
+      "code": "port_list.empty_item",
+      "details": {
+        "index": 0
+      }
+    },
+    {
+      "description": "spaces only item",
+      "input": "80, ,443",
+      "valid": false,
+      "code": "port_list.empty_item",
+      "details": {
+        "index": 1
+      }
+    },
+    {
+      "description": "range not allowed",
+      "input": "80,8000-8080",
+      "options": {
+        "allow_ranges": false
+      },
+      "valid": false,
+      "code": "port_list.range_not_allowed",
+      "details": {
+        "index": 1
+      }
+    },
+    {
+      "description": "port out of range",
+      "input": "80,99999",
+      "valid": false,
+      "code": "port_list.invalid_item",
+      "details": {
+        "index": 1,
+        "reason": "port.out_of_range"
+      }
+    },
+    {
+      "description": "descending range",
+      "input": "80,9000-8000",
+      "valid": false,
+      "code": "port_list.invalid_item",
+      "details": {
+        "index": 1,
+        "reason": "port_range.descending"
+      }
+    },
+    {
+      "description": "letters",
+      "input": "80,abc",
+      "valid": false,
+      "code": "port_list.invalid_item",
+      "details": {
+        "index": 1,
+        "reason": "port.invalid"
+      }
+    },
+    {
+      "description": "zero not allowed",
+      "input": "0,80",
+      "valid": false,
+      "code": "port_list.invalid_item",
+      "details": {
+        "index": 0,
+        "reason": "port.out_of_range"
+      }
+    },
+    {
+      "description": "semicolon separator",
+      "input": "80;443",
+      "valid": false,
+      "code": "port_list.invalid_item",
+      "details": {
+        "index": 0,
+        "reason": "port.invalid"
+      }
+    },
+    {
+      "description": "space separator",
+      "input": "80 443",
+      "valid": false,
+      "code": "port_list.invalid_item",
+      "details": {
+        "index": 0,
+        "reason": "port.invalid"
+      }
+    }
+  ]
+}

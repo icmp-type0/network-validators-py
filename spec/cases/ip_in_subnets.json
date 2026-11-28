@@ -1,0 +1,159 @@
+{
+  "validator": "ip_in_subnets",
+  "cases": [
+    {
+      "description": "in first",
+      "input": "10.1.2.3",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8",
+          "192.168.0.0/16"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "in second",
+      "input": "192.168.5.5",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8",
+          "192.168.0.0/16"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "upper edge",
+      "input": "10.255.255.255",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8",
+          "192.168.0.0/16"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "just outside",
+      "input": "11.0.0.0",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8",
+          "192.168.0.0/16"
+        ]
+      },
+      "valid": false,
+      "code": "ip.not_in_subnets"
+    },
+    {
+      "description": "public",
+      "input": "8.8.8.8",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8",
+          "192.168.0.0/16"
+        ]
+      },
+      "valid": false,
+      "code": "ip.not_in_subnets"
+    },
+    {
+      "description": "other family never matches",
+      "input": "2001:db8::1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8",
+          "192.168.0.0/16"
+        ]
+      },
+      "valid": false,
+      "code": "ip.not_in_subnets"
+    },
+    {
+      "description": "IPv6",
+      "input": "2001:db8::1",
+      "options": {
+        "subnets": [
+          "2001:db8::/32"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "empty list",
+      "input": "10.0.0.1",
+      "options": {
+        "subnets": []
+      },
+      "valid": false,
+      "code": "ip.not_in_subnets"
+    },
+    {
+      "description": "host bits in configured subnet are masked",
+      "input": "10.200.0.1",
+      "options": {
+        "subnets": [
+          "10.0.0.5/8"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "invalid value",
+      "input": "10.0.0.256",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8",
+          "192.168.0.0/16"
+        ]
+      },
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "empty value",
+      "input": "",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8",
+          "192.168.0.0/16"
+        ]
+      },
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "wrong version",
+      "input": "2001:db8::1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8",
+          "192.168.0.0/16"
+        ],
+        "version": 4
+      },
+      "valid": false,
+      "code": "ip.wrong_version",
+      "details": {
+        "version": 6
+      }
+    },
+    {
+      "description": "invalid configured subnet",
+      "input": "10.0.0.1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/33"
+        ]
+      },
+      "raises": true
+    },
+    {
+      "description": "missing subnets option",
+      "input": "10.0.0.1",
+      "options": {},
+      "raises": true
+    }
+  ]
+}

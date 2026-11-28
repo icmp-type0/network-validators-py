@@ -1,0 +1,197 @@
+{
+  "validator": "ip_range",
+  "cases": [
+    {
+      "description": "IPv4 range",
+      "input": "10.0.0.1-10.0.0.50",
+      "valid": true
+    },
+    {
+      "description": "spaces around dash",
+      "input": "10.0.0.1 - 10.0.0.50",
+      "valid": true
+    },
+    {
+      "description": "single-address range",
+      "input": "10.0.0.1-10.0.0.1",
+      "valid": true
+    },
+    {
+      "description": "IPv6 range",
+      "input": "2001:db8::1-2001:db8::ff",
+      "valid": true
+    },
+    {
+      "description": "number is not a string",
+      "input": 1234,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "null is not a string",
+      "input": null,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty string",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "leading space",
+      "input": " 10.0.0.1-10.0.0.2",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing newline",
+      "input": "10.0.0.1-10.0.0.2\n",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "descending",
+      "input": "10.0.0.50-10.0.0.1",
+      "valid": false,
+      "code": "range.descending"
+    },
+    {
+      "description": "IPv6 descending",
+      "input": "2001:db8::2-2001:db8::1",
+      "valid": false,
+      "code": "range.descending"
+    },
+    {
+      "description": "single address not allowed",
+      "input": "10.0.0.1",
+      "valid": false,
+      "code": "range.invalid"
+    },
+    {
+      "description": "single address allowed",
+      "input": "10.0.0.1",
+      "options": {
+        "allow_single": true
+      },
+      "valid": true
+    },
+    {
+      "description": "single invalid address",
+      "input": "foo",
+      "options": {
+        "allow_single": true
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "start"
+      }
+    },
+    {
+      "description": "missing end",
+      "input": "10.0.0.1-",
+      "valid": false,
+      "code": "range.invalid"
+    },
+    {
+      "description": "missing start",
+      "input": "-10.0.0.1",
+      "valid": false,
+      "code": "range.invalid"
+    },
+    {
+      "description": "double dash",
+      "input": "10.0.0.1--10.0.0.2",
+      "valid": false,
+      "code": "range.invalid"
+    },
+    {
+      "description": "three parts",
+      "input": "10.0.0.1-10.0.0.2-10.0.0.3",
+      "valid": false,
+      "code": "range.invalid"
+    },
+    {
+      "description": "bad start",
+      "input": "10.0.0.x-10.0.0.2",
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "start"
+      }
+    },
+    {
+      "description": "bad end",
+      "input": "10.0.0.1-10.0.0.256",
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "end"
+      }
+    },
+    {
+      "description": "short form not supported in v0.1",
+      "input": "10.0.0.1-50",
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "end"
+      }
+    },
+    {
+      "description": "leading zero start",
+      "input": "10.0.0.010-10.0.0.20",
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "start"
+      }
+    },
+    {
+      "description": "zone in start",
+      "input": "fe80::1%eth0-fe80::2",
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "start"
+      }
+    },
+    {
+      "description": "tab is not trimmed",
+      "input": "10.0.0.1\t-10.0.0.2",
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "start"
+      }
+    },
+    {
+      "description": "mixed versions",
+      "input": "10.0.0.1-2001:db8::1",
+      "valid": false,
+      "code": "range.mixed_versions"
+    },
+    {
+      "description": "wrong version",
+      "input": "10.0.0.1-10.0.0.2",
+      "options": {
+        "version": 6
+      },
+      "valid": false,
+      "code": "range.wrong_version",
+      "details": {
+        "version": 4
+      }
+    },
+    {
+      "description": "version 6",
+      "input": "::1-::2",
+      "options": {
+        "version": 6
+      },
+      "valid": true
+    }
+  ]
+}

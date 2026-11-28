@@ -1,0 +1,102 @@
+{
+  "validator": "fqdn",
+  "cases": [
+    {
+      "description": "domain",
+      "input": "example.com",
+      "valid": true
+    },
+    {
+      "description": "two single-character labels",
+      "input": "a.b",
+      "valid": true
+    },
+    {
+      "description": "subdomain",
+      "input": "www.example.co.uk",
+      "valid": true
+    },
+    {
+      "description": "trailing dot",
+      "input": "example.com.",
+      "valid": true
+    },
+    {
+      "description": "wildcard",
+      "input": "*.example.com",
+      "options": {
+        "allow_wildcard": true
+      },
+      "valid": true
+    },
+    {
+      "description": "number is not a string",
+      "input": 1234,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "null is not a string",
+      "input": null,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty string",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "leading space",
+      "input": " example.com",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing newline",
+      "input": "example.com\n",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "single label",
+      "input": "server1",
+      "valid": false,
+      "code": "domain.single_label"
+    },
+    {
+      "description": "single label with trailing dot",
+      "input": "localhost.",
+      "valid": false,
+      "code": "domain.single_label"
+    },
+    {
+      "description": "wildcard plus one label",
+      "input": "*.com",
+      "options": {
+        "allow_wildcard": true
+      },
+      "valid": false,
+      "code": "domain.single_label"
+    },
+    {
+      "description": "numeric TLD",
+      "input": "example.123",
+      "valid": false,
+      "code": "domain.numeric_tld"
+    },
+    {
+      "description": "IPv4-like",
+      "input": "1.2.3.4",
+      "valid": false,
+      "code": "domain.numeric_tld"
+    },
+    {
+      "description": "empty label",
+      "input": "example..com",
+      "valid": false,
+      "code": "domain.empty_label"
+    }
+  ]
+}

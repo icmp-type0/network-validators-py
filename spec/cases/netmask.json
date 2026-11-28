@@ -1,0 +1,110 @@
+{
+  "validator": "netmask",
+  "cases": [
+    {
+      "description": "/24",
+      "input": "255.255.255.0",
+      "valid": true
+    },
+    {
+      "description": "/23",
+      "input": "255.255.254.0",
+      "valid": true
+    },
+    {
+      "description": "/1",
+      "input": "128.0.0.0",
+      "valid": true
+    },
+    {
+      "description": "/0",
+      "input": "0.0.0.0",
+      "valid": true
+    },
+    {
+      "description": "/32",
+      "input": "255.255.255.255",
+      "valid": true
+    },
+    {
+      "description": "number is not a string",
+      "input": 1234,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "null is not a string",
+      "input": null,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty string",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "leading space",
+      "input": " 255.255.255.0",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing newline",
+      "input": "255.255.255.0\n",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "hole in the middle",
+      "input": "255.0.255.0",
+      "valid": false,
+      "code": "netmask.not_contiguous"
+    },
+    {
+      "description": "trailing one",
+      "input": "255.255.255.1",
+      "valid": false,
+      "code": "netmask.not_contiguous"
+    },
+    {
+      "description": "inverted (wildcard) mask",
+      "input": "0.255.255.255",
+      "valid": false,
+      "code": "netmask.not_contiguous"
+    },
+    {
+      "description": "octet over 255",
+      "input": "255.255.255.256",
+      "valid": false,
+      "code": "netmask.invalid"
+    },
+    {
+      "description": "leading zeros",
+      "input": "255.255.255.000",
+      "valid": false,
+      "code": "netmask.invalid"
+    },
+    {
+      "description": "prefix length",
+      "input": "24",
+      "valid": false,
+      "code": "netmask.invalid"
+    },
+    {
+      "description": "IPv6",
+      "input": "ffff:ffff::",
+      "valid": false,
+      "code": "netmask.invalid"
+    },
+    {
+      "description": "unknown option",
+      "input": "255.0.0.0",
+      "options": {
+        "version": 4
+      },
+      "raises": true
+    }
+  ]
+}

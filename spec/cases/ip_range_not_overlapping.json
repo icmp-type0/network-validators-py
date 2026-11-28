@@ -1,0 +1,92 @@
+{
+  "validator": "ip_range_not_overlapping",
+  "cases": [
+    {
+      "description": "outside",
+      "input": "10.0.1.1-10.0.1.10",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "starts right after",
+      "input": "10.0.1.0-10.0.1.255",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "ends inside",
+      "input": "9.255.255.250-10.0.0.1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ]
+      },
+      "valid": false,
+      "code": "range.overlaps",
+      "details": {
+        "subnet": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "starts inside",
+      "input": "10.0.0.250-10.0.1.5",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ]
+      },
+      "valid": false,
+      "code": "range.overlaps",
+      "details": {
+        "subnet": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "covers entry",
+      "input": "9.0.0.0-11.0.0.0",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ]
+      },
+      "valid": false,
+      "code": "range.overlaps",
+      "details": {
+        "subnet": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "touches last address",
+      "input": "10.0.0.255-10.0.0.255",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ]
+      },
+      "valid": false,
+      "code": "range.overlaps",
+      "details": {
+        "subnet": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "invalid value",
+      "input": "10.0.0.5-10.0.0.1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ]
+      },
+      "valid": false,
+      "code": "range.descending"
+    }
+  ]
+}

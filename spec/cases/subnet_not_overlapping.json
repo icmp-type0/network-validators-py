@@ -1,0 +1,110 @@
+{
+  "validator": "subnet_not_overlapping",
+  "cases": [
+    {
+      "description": "adjacent",
+      "input": "10.0.1.0/24",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24",
+          "192.168.0.0/16"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "inside entry",
+      "input": "10.0.0.128/25",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24",
+          "192.168.0.0/16"
+        ]
+      },
+      "valid": false,
+      "code": "subnet.overlaps",
+      "details": {
+        "subnet": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "contains entry",
+      "input": "10.0.0.0/8",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24",
+          "192.168.0.0/16"
+        ]
+      },
+      "valid": false,
+      "code": "subnet.overlaps",
+      "details": {
+        "subnet": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "inside second entry",
+      "input": "192.168.10.0/24",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24",
+          "192.168.0.0/16"
+        ]
+      },
+      "valid": false,
+      "code": "subnet.overlaps",
+      "details": {
+        "subnet": "192.168.0.0/16"
+      }
+    },
+    {
+      "description": "single last address",
+      "input": "10.0.0.255/32",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ]
+      },
+      "valid": false,
+      "code": "subnet.overlaps",
+      "details": {
+        "subnet": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "other family",
+      "input": "2001:db8::/32",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "IPv6 overlap",
+      "input": "2001:db8::/32",
+      "options": {
+        "subnets": [
+          "2001:db8:ff::/48"
+        ]
+      },
+      "valid": false,
+      "code": "subnet.overlaps",
+      "details": {
+        "subnet": "2001:db8:ff::/48"
+      }
+    },
+    {
+      "description": "invalid value",
+      "input": "10.0.0.0",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ]
+      },
+      "valid": false,
+      "code": "subnet.invalid"
+    }
+  ]
+}

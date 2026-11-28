@@ -1,0 +1,90 @@
+{
+  "validator": "subnet_in_subnets",
+  "cases": [
+    {
+      "description": "inside",
+      "input": "10.1.0.0/16",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "equal",
+      "input": "10.0.0.0/8",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "host bits in value allowed",
+      "input": "10.0.0.5/24",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "larger than entry",
+      "input": "10.0.0.0/7",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ]
+      },
+      "valid": false,
+      "code": "subnet.not_in_subnets"
+    },
+    {
+      "description": "outside",
+      "input": "11.0.0.0/24",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ]
+      },
+      "valid": false,
+      "code": "subnet.not_in_subnets"
+    },
+    {
+      "description": "must fit inside a single entry",
+      "input": "10.0.0.0/8",
+      "options": {
+        "subnets": [
+          "10.0.0.0/9",
+          "10.128.0.0/9"
+        ]
+      },
+      "valid": false,
+      "code": "subnet.not_in_subnets"
+    },
+    {
+      "description": "IPv6",
+      "input": "2001:db8:1::/48",
+      "options": {
+        "subnets": [
+          "2001:db8::/32"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "invalid value",
+      "input": "10.0.0.0/33",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ]
+      },
+      "valid": false,
+      "code": "subnet.invalid_prefix"
+    }
+  ]
+}

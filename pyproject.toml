@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "network-validators"
+dynamic = ["version"]
+description = "Validators for IP addresses, subnets, ranges, hostnames, ports and MAC addresses, with stable error codes."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["validation", "ip", "ipv4", "ipv6", "cidr", "subnet", "hostname", "fqdn", "port", "mac"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: System :: Networking",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/icmp-type0/network-validators-py"
+Specification = "https://github.com/icmp-type0/network-validators-py/blob/main/spec/SPEC.md"
+Issues = "https://github.com/icmp-type0/network-validators-py/issues"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.hatch.version]
+path = "src/network_validators/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/README.md", "/LICENSE"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/network_validators"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

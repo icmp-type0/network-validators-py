@@ -1,0 +1,154 @@
+{
+  "validator": "private_subnet",
+  "cases": [
+    {
+      "description": "10/8",
+      "input": "10.0.0.0/8",
+      "valid": true
+    },
+    {
+      "description": "inside 10/8",
+      "input": "10.1.0.0/16",
+      "valid": true
+    },
+    {
+      "description": "172.16/12",
+      "input": "172.16.0.0/12",
+      "valid": true
+    },
+    {
+      "description": "netmask notation",
+      "input": "10.0.0.0 255.0.0.0",
+      "valid": true
+    },
+    {
+      "description": "IPv6 ULA /8",
+      "input": "fd00::/8",
+      "valid": true
+    },
+    {
+      "description": "IPv6 fc00::/7",
+      "input": "fc00::/7",
+      "valid": true
+    },
+    {
+      "description": "number is not a string",
+      "input": 1234,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "null is not a string",
+      "input": null,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty string",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "leading space",
+      "input": " 10.0.0.0/8",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing newline",
+      "input": "10.0.0.0/8\n",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "larger than 10/8",
+      "input": "10.0.0.0/7",
+      "valid": false,
+      "code": "subnet.not_private"
+    },
+    {
+      "description": "larger than 172.16/12",
+      "input": "172.16.0.0/11",
+      "valid": false,
+      "code": "subnet.not_private"
+    },
+    {
+      "description": "public",
+      "input": "8.8.8.0/24",
+      "valid": false,
+      "code": "subnet.not_private"
+    },
+    {
+      "description": "larger than fc00::/7",
+      "input": "fc00::/6",
+      "valid": false,
+      "code": "subnet.not_private"
+    },
+    {
+      "description": "spans two private ranges is not inside one",
+      "input": "0.0.0.0/0",
+      "valid": false,
+      "code": "subnet.not_private"
+    },
+    {
+      "description": "inside additional range",
+      "input": "100.64.0.0/16",
+      "options": {
+        "additional_ranges": [
+          "100.64.0.0/10"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "larger than additional range",
+      "input": "100.0.0.0/8",
+      "options": {
+        "additional_ranges": [
+          "100.64.0.0/10"
+        ]
+      },
+      "valid": false,
+      "code": "subnet.not_private"
+    },
+    {
+      "description": "host bits forbidden",
+      "input": "10.0.0.5/24",
+      "options": {
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.host_bits_set",
+      "details": {
+        "network": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "bad prefix",
+      "input": "10.0.0.0/33",
+      "valid": false,
+      "code": "subnet.invalid_prefix"
+    },
+    {
+      "description": "wrong version",
+      "input": "fd00::/8",
+      "options": {
+        "version": 4
+      },
+      "valid": false,
+      "code": "subnet.wrong_version",
+      "details": {
+        "version": 6
+      }
+    },
+    {
+      "description": "additional_ranges not a list",
+      "input": "10.0.0.0/8",
+      "options": {
+        "additional_ranges": "100.64.0.0/10"
+      },
+      "raises": true
+    }
+  ]
+}

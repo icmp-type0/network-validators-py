@@ -1,0 +1,142 @@
+{
+  "validator": "mac_address",
+  "cases": [
+    {
+      "description": "colon",
+      "input": "00:1a:2b:3c:4d:5e",
+      "valid": true
+    },
+    {
+      "description": "hyphen uppercase",
+      "input": "00-1A-2B-3C-4D-5E",
+      "valid": true
+    },
+    {
+      "description": "dot (Cisco)",
+      "input": "001a.2b3c.4d5e",
+      "valid": true
+    },
+    {
+      "description": "mixed case",
+      "input": "00:1A:2b:3C:4d:5E",
+      "valid": true
+    },
+    {
+      "description": "bare allowed",
+      "input": "001A2B3C4D5E",
+      "options": {
+        "formats": [
+          "bare"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "number is not a string",
+      "input": 1234,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "null is not a string",
+      "input": null,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty string",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "leading space",
+      "input": " 00:1a:2b:3c:4d:5e",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing newline",
+      "input": "00:1a:2b:3c:4d:5e\n",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "bare not allowed by default",
+      "input": "001a2b3c4d5e",
+      "valid": false,
+      "code": "mac.format_not_allowed",
+      "details": {
+        "format": "bare"
+      }
+    },
+    {
+      "description": "hyphen not allowed",
+      "input": "00-1a-2b-3c-4d-5e",
+      "options": {
+        "formats": [
+          "colon"
+        ]
+      },
+      "valid": false,
+      "code": "mac.format_not_allowed",
+      "details": {
+        "format": "hyphen"
+      }
+    },
+    {
+      "description": "five groups",
+      "input": "00:1a:2b:3c:4d",
+      "valid": false,
+      "code": "mac.invalid"
+    },
+    {
+      "description": "seven groups",
+      "input": "00:1a:2b:3c:4d:5e:6f",
+      "valid": false,
+      "code": "mac.invalid"
+    },
+    {
+      "description": "mixed separators",
+      "input": "00:1a-2b:3c:4d:5e",
+      "valid": false,
+      "code": "mac.invalid"
+    },
+    {
+      "description": "single-digit group",
+      "input": "0:1a:2b:3c:4d:5e",
+      "valid": false,
+      "code": "mac.invalid"
+    },
+    {
+      "description": "non-hex",
+      "input": "00:1g:2b:3c:4d:5e",
+      "valid": false,
+      "code": "mac.invalid"
+    },
+    {
+      "description": "short dot group",
+      "input": "001a.2b3c.4d5",
+      "valid": false,
+      "code": "mac.invalid"
+    },
+    {
+      "description": "empty formats",
+      "input": "00:1a:2b:3c:4d:5e",
+      "options": {
+        "formats": []
+      },
+      "raises": true
+    },
+    {
+      "description": "unknown format",
+      "input": "00:1a:2b:3c:4d:5e",
+      "options": {
+        "formats": [
+          "weird"
+        ]
+      },
+      "raises": true
+    }
+  ]
+}

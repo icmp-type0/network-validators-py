@@ -1,0 +1,152 @@
+{
+  "validator": "port",
+  "cases": [
+    {
+      "description": "1",
+      "input": "1",
+      "valid": true
+    },
+    {
+      "description": "80",
+      "input": "80",
+      "valid": true
+    },
+    {
+      "description": "65535",
+      "input": "65535",
+      "valid": true
+    },
+    {
+      "description": "zero allowed",
+      "input": "0",
+      "options": {
+        "allow_zero": true
+      },
+      "valid": true
+    },
+    {
+      "description": "number is not a string",
+      "input": 1234,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "null is not a string",
+      "input": null,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty string",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "leading space",
+      "input": " 80",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing newline",
+      "input": "80\n",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "zero not allowed by default",
+      "input": "0",
+      "valid": false,
+      "code": "port.out_of_range",
+      "details": {
+        "min": 1,
+        "max": 65535
+      }
+    },
+    {
+      "description": "65536",
+      "input": "65536",
+      "valid": false,
+      "code": "port.out_of_range",
+      "details": {
+        "min": 1,
+        "max": 65535
+      }
+    },
+    {
+      "description": "65536 with zero allowed",
+      "input": "65536",
+      "options": {
+        "allow_zero": true
+      },
+      "valid": false,
+      "code": "port.out_of_range",
+      "details": {
+        "min": 0,
+        "max": 65535
+      }
+    },
+    {
+      "description": "huge number",
+      "input": "99999999999999999999",
+      "valid": false,
+      "code": "port.out_of_range",
+      "details": {
+        "min": 1,
+        "max": 65535
+      }
+    },
+    {
+      "description": "leading zero",
+      "input": "080",
+      "valid": false,
+      "code": "port.leading_zero"
+    },
+    {
+      "description": "double zero",
+      "input": "00",
+      "options": {
+        "allow_zero": true
+      },
+      "valid": false,
+      "code": "port.leading_zero"
+    },
+    {
+      "description": "letter",
+      "input": "8o",
+      "valid": false,
+      "code": "port.invalid"
+    },
+    {
+      "description": "negative",
+      "input": "-1",
+      "valid": false,
+      "code": "port.invalid"
+    },
+    {
+      "description": "plus sign",
+      "input": "+80",
+      "valid": false,
+      "code": "port.invalid"
+    },
+    {
+      "description": "decimal",
+      "input": "80.0",
+      "valid": false,
+      "code": "port.invalid"
+    },
+    {
+      "description": "exponent",
+      "input": "1e3",
+      "valid": false,
+      "code": "port.invalid"
+    },
+    {
+      "description": "non-ASCII digits",
+      "input": "٨٠",
+      "valid": false,
+      "code": "port.invalid"
+    }
+  ]
+}

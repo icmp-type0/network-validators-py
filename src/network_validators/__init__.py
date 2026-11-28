@@ -1,0 +1,107 @@
+"""Validators for network-related input: IP addresses, subnets, ranges, hostnames, ports and MAC addresses.
+
+Every ``validate_*`` function returns a :class:`ValidationResult` with a stable error ``code``;
+every ``is_*`` function returns a plain ``bool``. Behavior is defined by the shared specification
+(spec/SPEC.md) and matches the TypeScript package.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from ._core import ValidationResult
+from .domain import validate_fqdn, validate_host, validate_hostname
+from .ip import validate_ip_address, validate_private_ip_address
+from .ip_range import validate_ip_range
+from .mac import validate_mac_address
+from .port import validate_port, validate_port_list, validate_port_range
+from .relations import (
+    validate_ip_in_subnets,
+    validate_ip_not_in_subnets,
+    validate_ip_range_not_overlapping,
+    validate_subnet_in_subnets,
+    validate_subnet_not_overlapping,
+)
+from .subnet import validate_netmask, validate_private_subnet, validate_subnet
+
+__version__ = "0.1.0rc1"
+SPEC_VERSION = "0.1.0"
+
+
+def is_ip_address(value: Any, **options: Any) -> bool:
+    return validate_ip_address(value, **options).valid
+
+
+def is_private_ip_address(value: Any, **options: Any) -> bool:
+    return validate_private_ip_address(value, **options).valid
+
+
+def is_netmask(value: Any) -> bool:
+    return validate_netmask(value).valid
+
+
+def is_subnet(value: Any, **options: Any) -> bool:
+    return validate_subnet(value, **options).valid
+
+
+def is_private_subnet(value: Any, **options: Any) -> bool:
+    return validate_private_subnet(value, **options).valid
+
+
+def is_ip_range(value: Any, **options: Any) -> bool:
+    return validate_ip_range(value, **options).valid
+
+
+def is_ip_in_subnets(value: Any, **options: Any) -> bool:
+    return validate_ip_in_subnets(value, **options).valid
+
+
+def is_ip_not_in_subnets(value: Any, **options: Any) -> bool:
+    return validate_ip_not_in_subnets(value, **options).valid
+
+
+def is_subnet_in_subnets(value: Any, **options: Any) -> bool:
+    return validate_subnet_in_subnets(value, **options).valid
+
+
+def is_subnet_not_overlapping(value: Any, **options: Any) -> bool:
+    return validate_subnet_not_overlapping(value, **options).valid
+
+
+def is_ip_range_not_overlapping(value: Any, **options: Any) -> bool:
+    return validate_ip_range_not_overlapping(value, **options).valid
+
+
+def is_hostname(value: Any, **options: Any) -> bool:
+    return validate_hostname(value, **options).valid
+
+
+def is_fqdn(value: Any, **options: Any) -> bool:
+    return validate_fqdn(value, **options).valid
+
+
+def is_host(value: Any, **options: Any) -> bool:
+    return validate_host(value, **options).valid
+
+
+def is_port(value: Any, **options: Any) -> bool:
+    return validate_port(value, **options).valid
+
+
+def is_port_range(value: Any, **options: Any) -> bool:
+    return validate_port_range(value, **options).valid
+
+
+def is_port_list(value: Any, **options: Any) -> bool:
+    return validate_port_list(value, **options).valid
+
+
+def is_mac_address(value: Any, **options: Any) -> bool:
+    return validate_mac_address(value, **options).valid
+
+
+__all__ = [
+    "SPEC_VERSION",
+    "ValidationResult",
+    *[name for name in dict(globals()) if name.startswith(("validate_", "is_"))],
+]

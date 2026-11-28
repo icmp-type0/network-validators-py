@@ -1,0 +1,148 @@
+{
+  "validator": "port_range",
+  "cases": [
+    {
+      "description": "range",
+      "input": "80-443",
+      "valid": true
+    },
+    {
+      "description": "spaces",
+      "input": "80 - 443",
+      "valid": true
+    },
+    {
+      "description": "single-port range",
+      "input": "80-80",
+      "valid": true
+    },
+    {
+      "description": "zero allowed",
+      "input": "0-80",
+      "options": {
+        "allow_zero": true
+      },
+      "valid": true
+    },
+    {
+      "description": "full range",
+      "input": "1-65535",
+      "valid": true
+    },
+    {
+      "description": "number is not a string",
+      "input": 1234,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "null is not a string",
+      "input": null,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty string",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "leading space",
+      "input": " 80-443",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing newline",
+      "input": "80-443\n",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "descending",
+      "input": "443-80",
+      "valid": false,
+      "code": "port_range.descending"
+    },
+    {
+      "description": "zero start",
+      "input": "0-80",
+      "valid": false,
+      "code": "port.out_of_range",
+      "details": {
+        "min": 1,
+        "max": 65535,
+        "position": "start"
+      }
+    },
+    {
+      "description": "end too large",
+      "input": "80-65536",
+      "valid": false,
+      "code": "port.out_of_range",
+      "details": {
+        "min": 1,
+        "max": 65535,
+        "position": "end"
+      }
+    },
+    {
+      "description": "single port",
+      "input": "80",
+      "valid": false,
+      "code": "port_range.invalid"
+    },
+    {
+      "description": "missing end",
+      "input": "80-",
+      "valid": false,
+      "code": "port_range.invalid"
+    },
+    {
+      "description": "missing start",
+      "input": "-80",
+      "valid": false,
+      "code": "port_range.invalid"
+    },
+    {
+      "description": "double dash",
+      "input": "80--90",
+      "valid": false,
+      "code": "port_range.invalid"
+    },
+    {
+      "description": "three parts",
+      "input": "1-2-3",
+      "valid": false,
+      "code": "port_range.invalid"
+    },
+    {
+      "description": "letters in start",
+      "input": "a-80",
+      "valid": false,
+      "code": "port.invalid",
+      "details": {
+        "position": "start"
+      }
+    },
+    {
+      "description": "leading zero start",
+      "input": "080-90",
+      "valid": false,
+      "code": "port.leading_zero",
+      "details": {
+        "position": "start"
+      }
+    },
+    {
+      "description": "letters in end",
+      "input": "80-9o",
+      "valid": false,
+      "code": "port.invalid",
+      "details": {
+        "position": "end"
+      }
+    }
+  ]
+}

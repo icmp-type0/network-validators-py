@@ -1,0 +1,330 @@
+{
+  "validator": "hostname",
+  "cases": [
+    {
+      "description": "single label",
+      "input": "server1",
+      "valid": true
+    },
+    {
+      "description": "localhost",
+      "input": "localhost",
+      "valid": true
+    },
+    {
+      "description": "domain",
+      "input": "example.com",
+      "valid": true
+    },
+    {
+      "description": "many labels",
+      "input": "a.b.c.d.e",
+      "valid": true
+    },
+    {
+      "description": "single character",
+      "input": "a",
+      "valid": true
+    },
+    {
+      "description": "hyphen inside",
+      "input": "a-b.c",
+      "valid": true
+    },
+    {
+      "description": "punycode",
+      "input": "xn--bcher-kva.example",
+      "valid": true
+    },
+    {
+      "description": "label starting with digit",
+      "input": "1example.com",
+      "valid": true
+    },
+    {
+      "description": "numeric non-last label",
+      "input": "123.example.com",
+      "valid": true
+    },
+    {
+      "description": "uppercase",
+      "input": "EXAMPLE.COM",
+      "valid": true
+    },
+    {
+      "description": "trailing dot",
+      "input": "example.com.",
+      "valid": true
+    },
+    {
+      "description": "63-character label",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+      "valid": true
+    },
+    {
+      "description": "253 characters",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "valid": true
+    },
+    {
+      "description": "253 characters plus trailing dot",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      "valid": true
+    },
+    {
+      "description": "number is not a string",
+      "input": 1234,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "null is not a string",
+      "input": null,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty string",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "leading space",
+      "input": " example.com",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing newline",
+      "input": "example.com\n",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "trailing dot not allowed",
+      "input": "example.com.",
+      "options": {
+        "allow_trailing_dot": false
+      },
+      "valid": false,
+      "code": "domain.trailing_dot_not_allowed"
+    },
+    {
+      "description": "254 characters",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc",
+      "valid": false,
+      "code": "domain.too_long"
+    },
+    {
+      "description": "64-character label",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+      "valid": false,
+      "code": "domain.label_too_long"
+    },
+    {
+      "description": "empty middle label",
+      "input": "example..com",
+      "valid": false,
+      "code": "domain.empty_label"
+    },
+    {
+      "description": "leading dot",
+      "input": ".example.com",
+      "valid": false,
+      "code": "domain.empty_label"
+    },
+    {
+      "description": "only a dot",
+      "input": ".",
+      "valid": false,
+      "code": "domain.empty_label"
+    },
+    {
+      "description": "two trailing dots",
+      "input": "example.com..",
+      "valid": false,
+      "code": "domain.empty_label"
+    },
+    {
+      "description": "leading hyphen",
+      "input": "-example.com",
+      "valid": false,
+      "code": "domain.hyphen_position"
+    },
+    {
+      "description": "trailing hyphen",
+      "input": "example-.com",
+      "valid": false,
+      "code": "domain.hyphen_position"
+    },
+    {
+      "description": "underscore not allowed",
+      "input": "exa_mple.com",
+      "valid": false,
+      "code": "domain.invalid_character",
+      "details": {
+        "character": "_"
+      }
+    },
+    {
+      "description": "underscore allowed",
+      "input": "exa_mple.com",
+      "options": {
+        "allow_underscore": true
+      },
+      "valid": true
+    },
+    {
+      "description": "SRV-style name",
+      "input": "_sip._tcp.example.com",
+      "options": {
+        "allow_underscore": true
+      },
+      "valid": true
+    },
+    {
+      "description": "space inside",
+      "input": "ex ample.com",
+      "valid": false,
+      "code": "domain.invalid_character",
+      "details": {
+        "character": " "
+      }
+    },
+    {
+      "description": "non-ASCII letter",
+      "input": "exämple.com",
+      "valid": false,
+      "code": "domain.invalid_character",
+      "details": {
+        "character": "ä"
+      }
+    },
+    {
+      "description": "astral character is reported whole",
+      "input": "😀.com",
+      "valid": false,
+      "code": "domain.invalid_character",
+      "details": {
+        "character": "😀"
+      }
+    },
+    {
+      "description": "length counts code points, not UTF-16 units",
+      "input": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀.com",
+      "valid": false,
+      "code": "domain.invalid_character",
+      "details": {
+        "character": "😀"
+      }
+    },
+    {
+      "description": "URL",
+      "input": "http://example.com",
+      "valid": false,
+      "code": "domain.invalid_character",
+      "details": {
+        "character": ":"
+      }
+    },
+    {
+      "description": "path",
+      "input": "example.com/path",
+      "valid": false,
+      "code": "domain.invalid_character",
+      "details": {
+        "character": "/"
+      }
+    },
+    {
+      "description": "wildcard not allowed",
+      "input": "*.example.com",
+      "valid": false,
+      "code": "domain.wildcard_not_allowed"
+    },
+    {
+      "description": "wildcard allowed",
+      "input": "*.example.com",
+      "options": {
+        "allow_wildcard": true
+      },
+      "valid": true
+    },
+    {
+      "description": "bare wildcard not allowed",
+      "input": "*",
+      "valid": false,
+      "code": "domain.wildcard_not_allowed"
+    },
+    {
+      "description": "bare wildcard allowed still invalid",
+      "input": "*",
+      "options": {
+        "allow_wildcard": true
+      },
+      "valid": false,
+      "code": "domain.invalid_wildcard"
+    },
+    {
+      "description": "wildcard in middle",
+      "input": "a.*.com",
+      "options": {
+        "allow_wildcard": true
+      },
+      "valid": false,
+      "code": "domain.invalid_wildcard"
+    },
+    {
+      "description": "partial wildcard label",
+      "input": "*a.example.com",
+      "options": {
+        "allow_wildcard": true
+      },
+      "valid": false,
+      "code": "domain.invalid_wildcard"
+    },
+    {
+      "description": "double star",
+      "input": "**.example.com",
+      "options": {
+        "allow_wildcard": true
+      },
+      "valid": false,
+      "code": "domain.invalid_wildcard"
+    },
+    {
+      "description": "wildcard TLD",
+      "input": "example.*",
+      "options": {
+        "allow_wildcard": true
+      },
+      "valid": false,
+      "code": "domain.invalid_wildcard"
+    },
+    {
+      "description": "partial wildcard even when not allowed",
+      "input": "a*.example.com",
+      "valid": false,
+      "code": "domain.invalid_wildcard"
+    },
+    {
+      "description": "IPv4-like",
+      "input": "1.2.3.4",
+      "valid": false,
+      "code": "domain.numeric_tld"
+    },
+    {
+      "description": "all-digit single label",
+      "input": "123",
+      "valid": false,
+      "code": "domain.numeric_tld"
+    },
+    {
+      "description": "numeric TLD",
+      "input": "example.123",
+      "valid": false,
+      "code": "domain.numeric_tld"
+    }
+  ]
+}
