@@ -4,6 +4,32 @@ All notable changes to the specification and both packages, which share one vers
 
 ## [Unreleased]
 
+## [0.2.0-rc.1] - 2026-11-29
+
+First release candidate of version 0.2: addresses and subnets. Everything new is behind new options or validators, so existing calls give the same results as in 0.1. The specification is now 0.2.0, with 57 error codes and 864 shared test cases that both packages pass.
+
+### Added
+
+- **Address classes** ([SPEC §2.7](https://github.com/icmp-type0/network-validators-py/blob/main/spec/SPEC.md#27-address-classes)): `loopback`, `link_local`, `multicast`, `broadcast`, `cgnat`, `documentation`, `benchmarking`, `ipv4_mapped`, `translation` and `reserved`, defined in `address-classes.json` from the IANA special-purpose registries. Exported as `ADDRESS_CLASSES` with type `AddressClass`. `::/8` is `reserved`, so IPv4-compatible addresses such as `::127.0.0.1` are not public.
+- `reject_classes` option on `ip_address`, `private_ip_address` and `host` → `ip.class_not_allowed` with `{"class": …}`.
+- `public_ip_address` validator: not unspecified, not private and in no class → otherwise `ip.not_public` with `{"class": …}`.
+- `min_prefix` / `max_prefix` options on `subnet` and `private_subnet` (they need `version` 4 or 6) → `subnet.prefix_out_of_range` with `{"min": …, "max": …}`.
+- `ip_interface` validator for `10.0.0.5/24`: the address must be a usable host → `interface.network_address`, `interface.broadcast_address`. `/31`, `/32`, `/127` and `/128` are always usable.
+- `allow_short` option on `ip_range` for `10.0.0.1-50` (IPv4 only).
+- `max_size` option on `ip_range` → `range.too_large` with `{"max": …}`. TypeScript also accepts a `bigint`.
+- The relationship validators (`ip_in_subnets`, `ip_not_in_subnets`, `subnet_in_subnets`, `subnet_not_overlapping`, `ip_range_not_overlapping`) take the options of their base validator, such as `allow_private`, `reject_classes`, `allow_host_bits`, `min_prefix`, `allow_short` and `max_size`.
+- `require_usable` option on `ip_in_subnets` → `ip.not_usable_host` with `{"subnet": …}`.
+- TypeScript: options types `PublicIpAddressOptions`, `IpInterfaceOptions`, `IpInSubnetsOptions`, `IpNotInSubnetsOptions`, `SubnetRelationOptions` and `IpRangeNotOverlappingOptions`. `SubnetListOptions` is still exported.
+
+### Changed
+
+- SPEC check numbers: `subnet.host_bits_set` is now check 8 of `subnet` (after the new prefix check), and `subnet.not_private` check 9 of `private_subnet`. The order of the existing checks is unchanged.
+
+### Fixed
+
+- TypeScript: an option named like an `Object` property, such as `constructor` or `toString`, was accepted and ignored. It now throws `TypeError: unknown option`, like any other unknown option.
+- TypeScript: configuration error messages showed `NaN` and `Infinity` as `null`, and a `bigint` option value (for example `version: 4n`) threw "Do not know how to serialize a BigInt" instead of the intended error. They now name the value, as in `got 4n`.
+
 ## [0.1.0] - 2026-11-27
 
 First release of the specification and both packages: 18 validators for IP addresses, subnets, IP ranges, relationships between them, hostnames, ports and MAC addresses, with 50 stable error codes ([codes.json](https://github.com/icmp-type0/network-validators-py/blob/main/spec/codes.json)). Both packages follow [SPEC.md](https://github.com/icmp-type0/network-validators-py/blob/main/spec/SPEC.md), pass the same 432 test cases, and are checked against each other by a differential fuzz test. The full list is in the 0.1.0-rc.1 section of the [changelog](https://github.com/icmp-type0/network-validators-py/blob/main/CHANGELOG.md); these are the changes since then.
@@ -48,6 +74,7 @@ First release candidate of the specification and both packages.
 - Python package `network-validators`: Python 3.11+, no dependencies, type hints included.
 - npm package `network-validators`: ESM with TypeScript types, Node 22+, no dependencies.
 
-[Unreleased]: https://github.com/icmp-type0/network-validators-py/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/icmp-type0/network-validators-py/compare/v0.2.0-rc.1...HEAD
+[0.2.0-rc.1]: https://github.com/icmp-type0/network-validators-py/releases/tag/v0.2.0-rc.1
 [0.1.0]: https://github.com/icmp-type0/network-validators-py/releases/tag/v0.1.0
 [0.1.0-rc.1]: https://github.com/icmp-type0/network-validators-py/releases/tag/v0.1.0-rc.1

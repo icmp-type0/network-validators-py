@@ -10,8 +10,8 @@ Rules:
   repository, which holds one package, its version strings agree). Python writes
   pre-releases the PEP 440 way (0.1.0.dev0, 0.1.0rc1) and npm the semver way
   (0.1.0-dev.0, 0.1.0-rc.1); they are compared after conversion.
-- SPEC_VERSION in both packages and specVersion in spec/codes.json equal the
-  version in spec/SPEC.md.
+- SPEC_VERSION in both packages and specVersion in spec/codes.json and
+  spec/address-classes.json equal the version in spec/SPEC.md.
 - The spec's X.Y.Z equals the packages' X.Y.Z, and a final package release
   cannot ship a draft spec.
 - With --tag, the tag names the package version.
@@ -69,6 +69,9 @@ def main() -> int:
         "spec/SPEC.md": grab("spec/SPEC.md", r"^\*\*Version:\*\* (\S+)"),
         "spec/codes.json (specVersion)": json.loads((ROOT / "spec/codes.json").read_text(encoding="utf-8"))["specVersion"],
     }
+    classes = ROOT / "spec/address-classes.json"
+    if classes.exists():
+        specs["spec/address-classes.json (specVersion)"] = json.loads(classes.read_text(encoding="utf-8"))["specVersion"]
     if py is not None:
         init = rel(py, "src/network_validators/__init__.py")
         packages[f"{init} (__version__)"] = grab(init, r'^__version__ = "([^"]+)"')

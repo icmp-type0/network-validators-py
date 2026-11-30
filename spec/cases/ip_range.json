@@ -192,6 +192,459 @@
         "version": 6
       },
       "valid": true
+    },
+    {
+      "description": "short: last octet only",
+      "input": "10.0.0.1-50",
+      "options": {
+        "allow_short": true
+      },
+      "valid": true
+    },
+    {
+      "description": "short: not accepted by default",
+      "input": "10.0.0.1-50",
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "end"
+      }
+    },
+    {
+      "description": "short: spaces around the dash",
+      "input": "10.0.0.1 - 50",
+      "options": {
+        "allow_short": true
+      },
+      "valid": true
+    },
+    {
+      "description": "short: end 255",
+      "input": "10.0.0.1-255",
+      "options": {
+        "allow_short": true
+      },
+      "valid": true
+    },
+    {
+      "description": "short: end 256",
+      "input": "10.0.0.1-256",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "end"
+      }
+    },
+    {
+      "description": "short: leading zero",
+      "input": "10.0.0.1-050",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "end"
+      }
+    },
+    {
+      "description": "short: four digits",
+      "input": "10.0.0.1-0050",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "end"
+      }
+    },
+    {
+      "description": "short: end 0 equal to the start",
+      "input": "10.0.0.0-0",
+      "options": {
+        "allow_short": true
+      },
+      "valid": true
+    },
+    {
+      "description": "short: end 0 below the start",
+      "input": "10.0.0.1-0",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.descending"
+    },
+    {
+      "description": "short: descending",
+      "input": "10.0.0.50-49",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.descending"
+    },
+    {
+      "description": "short: single address",
+      "input": "10.0.0.1-1",
+      "options": {
+        "allow_short": true
+      },
+      "valid": true
+    },
+    {
+      "description": "short: two octets are not a short form",
+      "input": "10.0.0.1-1.50",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "end"
+      }
+    },
+    {
+      "description": "short: not for IPv6 (decimal)",
+      "input": "2001:db8::1-50",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "end"
+      }
+    },
+    {
+      "description": "short: not for IPv6 (hex)",
+      "input": "2001:db8::1-ff",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "end"
+      }
+    },
+    {
+      "description": "short: hex digits",
+      "input": "10.0.0.1-5a",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "end"
+      }
+    },
+    {
+      "description": "short: non-ASCII digits",
+      "input": "10.0.0.1-١٢",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "end"
+      }
+    },
+    {
+      "description": "short: empty end",
+      "input": "10.0.0.1-",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid"
+    },
+    {
+      "description": "short: full form still accepted",
+      "input": "10.0.0.1-10.0.0.50",
+      "options": {
+        "allow_short": true
+      },
+      "valid": true
+    },
+    {
+      "description": "short: mixed versions in full form",
+      "input": "10.0.0.1-2001:db8::1",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.mixed_versions"
+    },
+    {
+      "description": "short: invalid start",
+      "input": "10.0.0.256-50",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "start"
+      }
+    },
+    {
+      "description": "short: start with leading zero",
+      "input": "10.0.0.01-50",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "start"
+      }
+    },
+    {
+      "description": "short: start with zone",
+      "input": "fe80::1%eth0-50",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "start"
+      }
+    },
+    {
+      "description": "short: wrong version",
+      "input": "10.0.0.1-50",
+      "options": {
+        "allow_short": true,
+        "version": 6
+      },
+      "valid": false,
+      "code": "range.wrong_version",
+      "details": {
+        "version": 4
+      }
+    },
+    {
+      "description": "short: with allow_single, a single address",
+      "input": "10.0.0.1",
+      "options": {
+        "allow_short": true,
+        "allow_single": true
+      },
+      "valid": true
+    },
+    {
+      "description": "short: more than one dash",
+      "input": "10.0.0.1-50-60",
+      "options": {
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.invalid"
+    },
+    {
+      "description": "max_size: exactly the limit",
+      "input": "10.0.0.1-10.0.0.10",
+      "options": {
+        "max_size": 10
+      },
+      "valid": true
+    },
+    {
+      "description": "max_size: one over the limit",
+      "input": "10.0.0.1-10.0.0.10",
+      "options": {
+        "max_size": 9
+      },
+      "valid": false,
+      "code": "range.too_large",
+      "details": {
+        "max": 9
+      }
+    },
+    {
+      "description": "max_size: 1 and a one-address range",
+      "input": "10.0.0.1-10.0.0.1",
+      "options": {
+        "max_size": 1
+      },
+      "valid": true
+    },
+    {
+      "description": "max_size: 1 and a single address",
+      "input": "10.0.0.1",
+      "options": {
+        "max_size": 1,
+        "allow_single": true
+      },
+      "valid": true
+    },
+    {
+      "description": "max_size: whole IPv4 space",
+      "input": "0.0.0.0-255.255.255.255",
+      "options": {
+        "max_size": 4294967295
+      },
+      "valid": false,
+      "code": "range.too_large",
+      "details": {
+        "max": 4294967295
+      }
+    },
+    {
+      "description": "max_size: whole IPv4 space fits 2^32",
+      "input": "0.0.0.0-255.255.255.255",
+      "options": {
+        "max_size": 4294967296
+      },
+      "valid": true
+    },
+    {
+      "description": "max_size: whole IPv6 space",
+      "input": "::-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "options": {
+        "max_size": 1000
+      },
+      "valid": false,
+      "code": "range.too_large",
+      "details": {
+        "max": 1000
+      }
+    },
+    {
+      "description": "max_size: IPv6 at the limit",
+      "input": "2001:db8::-2001:db8::ffff",
+      "options": {
+        "max_size": 65536
+      },
+      "valid": true
+    },
+    {
+      "description": "max_size: IPv6 one over",
+      "input": "2001:db8::-2001:db8::ffff",
+      "options": {
+        "max_size": 65535
+      },
+      "valid": false,
+      "code": "range.too_large",
+      "details": {
+        "max": 65535
+      }
+    },
+    {
+      "description": "max_size: with a short range",
+      "input": "10.0.0.1-50",
+      "options": {
+        "allow_short": true,
+        "max_size": 50
+      },
+      "valid": true
+    },
+    {
+      "description": "max_size: short range one over",
+      "input": "10.0.0.1-50",
+      "options": {
+        "allow_short": true,
+        "max_size": 49
+      },
+      "valid": false,
+      "code": "range.too_large",
+      "details": {
+        "max": 49
+      }
+    },
+    {
+      "description": "max_size: descending comes first",
+      "input": "10.0.0.9-10.0.0.1",
+      "options": {
+        "max_size": 1
+      },
+      "valid": false,
+      "code": "range.descending"
+    },
+    {
+      "description": "max_size: wrong version comes first",
+      "input": "10.0.0.1-10.0.0.9",
+      "options": {
+        "max_size": 1,
+        "version": 6
+      },
+      "valid": false,
+      "code": "range.wrong_version",
+      "details": {
+        "version": 4
+      }
+    },
+    {
+      "description": "max_size: null means unset",
+      "input": "0.0.0.0-255.255.255.255",
+      "options": {
+        "max_size": null
+      },
+      "valid": true
+    },
+    {
+      "description": "max_size: zero",
+      "input": "10.0.0.1-10.0.0.2",
+      "options": {
+        "max_size": 0
+      },
+      "raises": true
+    },
+    {
+      "description": "max_size: negative",
+      "input": "10.0.0.1-10.0.0.2",
+      "options": {
+        "max_size": -1
+      },
+      "raises": true
+    },
+    {
+      "description": "max_size: boolean",
+      "input": "10.0.0.1-10.0.0.2",
+      "options": {
+        "max_size": true
+      },
+      "raises": true
+    },
+    {
+      "description": "max_size: string",
+      "input": "10.0.0.1-10.0.0.2",
+      "options": {
+        "max_size": "10"
+      },
+      "raises": true
+    },
+    {
+      "description": "max_size: fraction",
+      "input": "10.0.0.1-10.0.0.2",
+      "options": {
+        "max_size": 1.5
+      },
+      "raises": true
+    },
+    {
+      "description": "max_size: config error wins over value error",
+      "input": "",
+      "options": {
+        "max_size": 0
+      },
+      "raises": true
+    },
+    {
+      "description": "allow_short: not a boolean",
+      "input": "10.0.0.1-50",
+      "options": {
+        "allow_short": "yes"
+      },
+      "raises": true
     }
   ]
 }

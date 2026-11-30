@@ -105,6 +105,50 @@
       },
       "valid": false,
       "code": "subnet.invalid"
+    },
+    {
+      "description": "base option allow_host_bits",
+      "input": "192.168.1.5/24",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ],
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.host_bits_set",
+      "details": {
+        "network": "192.168.1.0/24"
+      }
+    },
+    {
+      "description": "base option max_prefix",
+      "input": "2001:db9::/80",
+      "options": {
+        "subnets": [
+          "2001:db8::/32"
+        ],
+        "version": 6,
+        "max_prefix": 64
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 0,
+        "max": 64
+      }
+    },
+    {
+      "description": "base options pass",
+      "input": "2001:db9::/48",
+      "options": {
+        "subnets": [
+          "2001:db8::/32"
+        ],
+        "version": 6,
+        "max_prefix": 64
+      },
+      "valid": true
     }
   ]
 }

@@ -1,42 +1,44 @@
 {
   "$comment": "Every error code a validator may return. Codes are stable API; see SPEC.md §1.2.",
-  "specVersion": "0.1.0",
+  "specVersion": "0.2.0",
   "codes": {
     "not_string": "Value is not a string.",
     "empty": "Value is an empty string.",
     "whitespace": "Value starts or ends with whitespace.",
-
     "ip.invalid": "Not a valid IP address.",
     "ip.leading_zero": "IPv4 address has a leading zero in an octet.",
     "ip.wrong_version": "IP address is not of the required version.",
     "ip.zone_id_not_allowed": "IPv6 zone ID is not allowed.",
     "ip.unspecified": "The unspecified address (0.0.0.0 or ::) is not allowed.",
     "ip.private": "Private IP addresses are not allowed.",
+    "ip.class_not_allowed": "Address is in an address class that is not allowed.",
     "ip.not_private": "IP address must be private.",
+    "ip.not_public": "Address is not a public address.",
     "ip.not_in_subnets": "IP address is not in any of the allowed subnets.",
+    "ip.not_usable_host": "Address is in a subnet only as its network or broadcast address.",
     "ip.in_subnet": "IP address is in a forbidden subnet.",
-
     "netmask.invalid": "Not a valid IPv4 netmask.",
     "netmask.not_contiguous": "Netmask bits are not contiguous.",
-
     "subnet.invalid": "Not a valid subnet.",
     "subnet.invalid_address": "Subnet address is not a valid IP address.",
     "subnet.wrong_version": "Subnet is not of the required IP version.",
     "subnet.netmask_not_allowed": "Netmask notation is not allowed; use a prefix length.",
     "subnet.invalid_netmask": "Subnet netmask is not valid.",
     "subnet.invalid_prefix": "Subnet prefix length is not valid.",
+    "subnet.prefix_out_of_range": "Prefix length is outside the allowed range.",
     "subnet.host_bits_set": "Subnet address has host bits set.",
     "subnet.not_private": "Subnet must be private.",
     "subnet.not_in_subnets": "Subnet is not inside any of the allowed subnets.",
     "subnet.overlaps": "Subnet overlaps a forbidden subnet.",
-
+    "interface.network_address": "Interface address is the subnet's network address.",
+    "interface.broadcast_address": "Interface address is the subnet's broadcast address.",
     "range.invalid": "Not a valid IP range.",
     "range.invalid_address": "IP range contains an invalid address.",
     "range.mixed_versions": "IP range start and end are different IP versions.",
     "range.wrong_version": "IP range is not of the required IP version.",
     "range.descending": "IP range start is greater than its end.",
+    "range.too_large": "Range has more addresses than allowed.",
     "range.overlaps": "IP range overlaps a forbidden subnet.",
-
     "domain.trailing_dot_not_allowed": "Trailing dot is not allowed.",
     "domain.too_long": "Domain name is longer than 253 characters.",
     "domain.empty_label": "Domain name has an empty label.",
@@ -47,7 +49,6 @@
     "domain.hyphen_position": "Domain label starts or ends with a hyphen.",
     "domain.single_label": "Fully qualified domain name requires at least two labels.",
     "domain.numeric_tld": "Top-level label must not be all digits.",
-
     "port.invalid": "Port must be a number.",
     "port.leading_zero": "Port has a leading zero.",
     "port.out_of_range": "Port is out of range.",
@@ -56,7 +57,6 @@
     "port_list.empty_item": "Port list contains an empty item.",
     "port_list.range_not_allowed": "Port ranges are not allowed in this list.",
     "port_list.invalid_item": "Port list contains an invalid item.",
-
     "mac.invalid": "Not a valid MAC address.",
     "mac.format_not_allowed": "MAC address format is not allowed."
   }

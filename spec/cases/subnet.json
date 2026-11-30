@@ -371,6 +371,359 @@
         "version": "v4"
       },
       "raises": true
+    },
+    {
+      "description": "prefix bounds: at the minimum",
+      "input": "10.0.0.0/16",
+      "options": {
+        "version": 4,
+        "min_prefix": 16,
+        "max_prefix": 30
+      },
+      "valid": true
+    },
+    {
+      "description": "prefix bounds: at the maximum",
+      "input": "10.0.0.0/30",
+      "options": {
+        "version": 4,
+        "min_prefix": 16,
+        "max_prefix": 30
+      },
+      "valid": true
+    },
+    {
+      "description": "prefix bounds: below the minimum",
+      "input": "10.0.0.0/15",
+      "options": {
+        "version": 4,
+        "min_prefix": 16,
+        "max_prefix": 30
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 16,
+        "max": 30
+      }
+    },
+    {
+      "description": "prefix bounds: above the maximum",
+      "input": "10.0.0.0/31",
+      "options": {
+        "version": 4,
+        "min_prefix": 16,
+        "max_prefix": 30
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 16,
+        "max": 30
+      }
+    },
+    {
+      "description": "prefix bounds: netmask counts as its prefix",
+      "input": "10.0.0.0/255.255.0.0",
+      "options": {
+        "version": 4,
+        "min_prefix": 16,
+        "max_prefix": 30
+      },
+      "valid": true
+    },
+    {
+      "description": "prefix bounds: space-separated netmask below the minimum",
+      "input": "10.0.0.0 255.254.0.0",
+      "options": {
+        "version": 4,
+        "min_prefix": 16,
+        "max_prefix": 30
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 16,
+        "max": 30
+      }
+    },
+    {
+      "description": "prefix bounds: only min_prefix set, max reported as 32",
+      "input": "10.0.0.0/23",
+      "options": {
+        "version": 4,
+        "min_prefix": 24
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 24,
+        "max": 32
+      }
+    },
+    {
+      "description": "prefix bounds: only max_prefix set, min reported as 0",
+      "input": "10.0.0.0/9",
+      "options": {
+        "version": 4,
+        "max_prefix": 8
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 0,
+        "max": 8
+      }
+    },
+    {
+      "description": "prefix bounds: min equals max",
+      "input": "10.1.2.0/24",
+      "options": {
+        "version": 4,
+        "min_prefix": 24,
+        "max_prefix": 24
+      },
+      "valid": true
+    },
+    {
+      "description": "prefix bounds: /0 with min_prefix 0",
+      "input": "0.0.0.0/0",
+      "options": {
+        "version": 4,
+        "min_prefix": 0
+      },
+      "valid": true
+    },
+    {
+      "description": "prefix bounds: IPv6 in range",
+      "input": "2001:db8::/64",
+      "options": {
+        "version": 6,
+        "min_prefix": 48,
+        "max_prefix": 64
+      },
+      "valid": true
+    },
+    {
+      "description": "prefix bounds: IPv6 above the maximum",
+      "input": "2001:db8::/65",
+      "options": {
+        "version": 6,
+        "min_prefix": 48,
+        "max_prefix": 64
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 48,
+        "max": 64
+      }
+    },
+    {
+      "description": "prefix bounds: IPv6 only min_prefix set, max reported as 128",
+      "input": "2001:db8::/47",
+      "options": {
+        "version": 6,
+        "min_prefix": 48
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 48,
+        "max": 128
+      }
+    },
+    {
+      "description": "prefix bounds: IPv6 /128 with max 128",
+      "input": "2001:db8::1/128",
+      "options": {
+        "version": 6,
+        "max_prefix": 128
+      },
+      "valid": true
+    },
+    {
+      "description": "prefix bounds: invalid prefix comes first",
+      "input": "10.0.0.0/33",
+      "options": {
+        "version": 4,
+        "min_prefix": 16,
+        "max_prefix": 30
+      },
+      "valid": false,
+      "code": "subnet.invalid_prefix"
+    },
+    {
+      "description": "prefix bounds: wrong version comes first",
+      "input": "2001:db8::/64",
+      "options": {
+        "version": 4,
+        "min_prefix": 16,
+        "max_prefix": 30
+      },
+      "valid": false,
+      "code": "subnet.wrong_version",
+      "details": {
+        "version": 6
+      }
+    },
+    {
+      "description": "prefix bounds: netmask not allowed comes first",
+      "input": "10.0.0.0/255.255.0.0",
+      "options": {
+        "version": 4,
+        "min_prefix": 16,
+        "max_prefix": 30,
+        "allow_netmask": false
+      },
+      "valid": false,
+      "code": "subnet.netmask_not_allowed"
+    },
+    {
+      "description": "prefix bounds: checked before host bits",
+      "input": "10.0.0.5/8",
+      "options": {
+        "version": 4,
+        "min_prefix": 16,
+        "max_prefix": 30,
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 16,
+        "max": 30
+      }
+    },
+    {
+      "description": "prefix bounds: host bits checked after a prefix in range",
+      "input": "10.0.0.5/24",
+      "options": {
+        "version": 4,
+        "min_prefix": 16,
+        "max_prefix": 30,
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.host_bits_set",
+      "details": {
+        "network": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "prefix bounds: null means unset",
+      "input": "10.0.0.0/8",
+      "options": {
+        "version": 4,
+        "min_prefix": null,
+        "max_prefix": null
+      },
+      "valid": true
+    },
+    {
+      "description": "prefix bounds: null with version any",
+      "input": "10.0.0.0/8",
+      "options": {
+        "min_prefix": null
+      },
+      "valid": true
+    },
+    {
+      "description": "prefix bounds: min_prefix with version any",
+      "input": "10.0.0.0/16",
+      "options": {
+        "min_prefix": 16
+      },
+      "raises": true
+    },
+    {
+      "description": "prefix bounds: max_prefix with version any",
+      "input": "10.0.0.0/16",
+      "options": {
+        "max_prefix": 24
+      },
+      "raises": true
+    },
+    {
+      "description": "prefix bounds: min_prefix above 32 for IPv4",
+      "input": "10.0.0.0/16",
+      "options": {
+        "version": 4,
+        "min_prefix": 33
+      },
+      "raises": true
+    },
+    {
+      "description": "prefix bounds: max_prefix above 128 for IPv6",
+      "input": "2001:db8::/32",
+      "options": {
+        "version": 6,
+        "max_prefix": 129
+      },
+      "raises": true
+    },
+    {
+      "description": "prefix bounds: IPv6 bounds above 32 are fine",
+      "input": "2001:db8::/48",
+      "options": {
+        "version": 6,
+        "min_prefix": 40
+      },
+      "valid": true
+    },
+    {
+      "description": "prefix bounds: negative",
+      "input": "10.0.0.0/16",
+      "options": {
+        "version": 4,
+        "min_prefix": -1
+      },
+      "raises": true
+    },
+    {
+      "description": "prefix bounds: min above max",
+      "input": "10.0.0.0/16",
+      "options": {
+        "version": 4,
+        "min_prefix": 24,
+        "max_prefix": 16
+      },
+      "raises": true
+    },
+    {
+      "description": "prefix bounds: boolean",
+      "input": "10.0.0.0/16",
+      "options": {
+        "version": 4,
+        "min_prefix": true
+      },
+      "raises": true
+    },
+    {
+      "description": "prefix bounds: string",
+      "input": "10.0.0.0/16",
+      "options": {
+        "version": 4,
+        "min_prefix": "16"
+      },
+      "raises": true
+    },
+    {
+      "description": "prefix bounds: fraction",
+      "input": "10.0.0.0/16",
+      "options": {
+        "version": 4,
+        "max_prefix": 24.5
+      },
+      "raises": true
+    },
+    {
+      "description": "prefix bounds: config error wins over value error",
+      "input": "",
+      "options": {
+        "min_prefix": 16
+      },
+      "raises": true
     }
   ]
 }

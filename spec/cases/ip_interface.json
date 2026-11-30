@@ -1,0 +1,285 @@
+{
+  "validator": "ip_interface",
+  "cases": [
+    {
+      "description": "typical host",
+      "input": "10.0.0.5/24",
+      "valid": true
+    },
+    {
+      "description": "network address",
+      "input": "10.0.0.0/24",
+      "valid": false,
+      "code": "interface.network_address"
+    },
+    {
+      "description": "broadcast address",
+      "input": "10.0.0.255/24",
+      "valid": false,
+      "code": "interface.broadcast_address"
+    },
+    {
+      "description": "/30 first host",
+      "input": "10.0.0.1/30",
+      "valid": true
+    },
+    {
+      "description": "/30 network",
+      "input": "10.0.0.0/30",
+      "valid": false,
+      "code": "interface.network_address"
+    },
+    {
+      "description": "/30 broadcast",
+      "input": "10.0.0.3/30",
+      "valid": false,
+      "code": "interface.broadcast_address"
+    },
+    {
+      "description": "/31 lower address",
+      "input": "10.0.0.0/31",
+      "valid": true
+    },
+    {
+      "description": "/31 upper address",
+      "input": "10.0.0.1/31",
+      "valid": true
+    },
+    {
+      "description": "/32",
+      "input": "10.0.0.0/32",
+      "valid": true
+    },
+    {
+      "description": "/0 network",
+      "input": "0.0.0.0/0",
+      "valid": false,
+      "code": "interface.network_address"
+    },
+    {
+      "description": "/0 broadcast",
+      "input": "255.255.255.255/0",
+      "valid": false,
+      "code": "interface.broadcast_address"
+    },
+    {
+      "description": "/0 any other address",
+      "input": "8.8.8.8/0",
+      "valid": true
+    },
+    {
+      "description": "netmask with a space",
+      "input": "10.0.0.5 255.255.255.0",
+      "valid": true
+    },
+    {
+      "description": "netmask with a space, network",
+      "input": "10.0.0.0 255.255.255.0",
+      "valid": false,
+      "code": "interface.network_address"
+    },
+    {
+      "description": "netmask after a slash",
+      "input": "10.0.0.5/255.255.255.0",
+      "valid": true
+    },
+    {
+      "description": "netmask, broadcast",
+      "input": "192.168.1.255/255.255.255.0",
+      "valid": false,
+      "code": "interface.broadcast_address"
+    },
+    {
+      "description": "IPv6 host",
+      "input": "2001:db8::5/64",
+      "valid": true
+    },
+    {
+      "description": "IPv6 subnet-router anycast",
+      "input": "2001:db8::/64",
+      "valid": false,
+      "code": "interface.network_address"
+    },
+    {
+      "description": "IPv6 last address (no broadcast)",
+      "input": "2001:db8::ffff:ffff:ffff:ffff/64",
+      "valid": true
+    },
+    {
+      "description": "IPv6 /126 network",
+      "input": "2001:db8::/126",
+      "valid": false,
+      "code": "interface.network_address"
+    },
+    {
+      "description": "IPv6 /126 host",
+      "input": "2001:db8::1/126",
+      "valid": true
+    },
+    {
+      "description": "IPv6 /127 lower",
+      "input": "2001:db8::/127",
+      "valid": true
+    },
+    {
+      "description": "IPv6 /127 upper",
+      "input": "2001:db8::1/127",
+      "valid": true
+    },
+    {
+      "description": "IPv6 /128",
+      "input": "2001:db8::/128",
+      "valid": true
+    },
+    {
+      "description": "IPv6 /0 network",
+      "input": "::/0",
+      "valid": false,
+      "code": "interface.network_address"
+    },
+    {
+      "description": "IPv6 uppercase",
+      "input": "2001:DB8::A/64",
+      "valid": true
+    },
+    {
+      "description": "netmask not allowed",
+      "input": "10.0.0.5/255.255.255.0",
+      "options": {
+        "allow_netmask": false
+      },
+      "valid": false,
+      "code": "subnet.netmask_not_allowed"
+    },
+    {
+      "description": "no prefix",
+      "input": "10.0.0.5",
+      "valid": false,
+      "code": "subnet.invalid"
+    },
+    {
+      "description": "prefix too long",
+      "input": "10.0.0.5/33",
+      "valid": false,
+      "code": "subnet.invalid_prefix"
+    },
+    {
+      "description": "zone ID",
+      "input": "fe80::1%eth0/64",
+      "valid": false,
+      "code": "subnet.invalid_address"
+    },
+    {
+      "description": "bad address",
+      "input": "10.0.0.256/24",
+      "valid": false,
+      "code": "subnet.invalid_address"
+    },
+    {
+      "description": "leading zero",
+      "input": "10.0.0.05/24",
+      "valid": false,
+      "code": "subnet.invalid_address"
+    },
+    {
+      "description": "wrong version",
+      "input": "10.0.0.5/24",
+      "options": {
+        "version": 6
+      },
+      "valid": false,
+      "code": "subnet.wrong_version",
+      "details": {
+        "version": 4
+      }
+    },
+    {
+      "description": "version 4",
+      "input": "10.0.0.5/24",
+      "options": {
+        "version": 4
+      },
+      "valid": true
+    },
+    {
+      "description": "prefix bounds",
+      "input": "10.0.0.5/16",
+      "options": {
+        "version": 4,
+        "min_prefix": 24
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 24,
+        "max": 32
+      }
+    },
+    {
+      "description": "prefix bounds before the network check",
+      "input": "10.0.0.0/16",
+      "options": {
+        "version": 4,
+        "min_prefix": 24
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 24,
+        "max": 32
+      }
+    },
+    {
+      "description": "prefix bounds pass",
+      "input": "10.0.0.5/24",
+      "options": {
+        "version": 4,
+        "min_prefix": 24,
+        "max_prefix": 30
+      },
+      "valid": true
+    },
+    {
+      "description": "not a string",
+      "input": 5,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "whitespace",
+      "input": "10.0.0.5/24 ",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "no allow_host_bits option",
+      "input": "10.0.0.5/24",
+      "options": {
+        "allow_host_bits": true
+      },
+      "raises": true
+    },
+    {
+      "description": "prefix bounds need a version",
+      "input": "10.0.0.5/24",
+      "options": {
+        "min_prefix": 24
+      },
+      "raises": true
+    },
+    {
+      "description": "version 5",
+      "input": "10.0.0.5/24",
+      "options": {
+        "version": 5
+      },
+      "raises": true
+    }
+  ]
+}

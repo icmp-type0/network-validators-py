@@ -5,8 +5,9 @@ from __future__ import annotations
 
 import string
 from dataclasses import dataclass
-from typing import Any, Dict, List, Literal, Optional, Sequence
+from typing import Any, Dict, FrozenSet, List, Literal, Optional, Sequence, Tuple, cast
 
+from ._classes import ADDRESS_CLASSES, CLASS_RANGES, AddressClass
 from ._codes import ErrorCode
 from ._core import Invalid, is_ascii_digits
 
@@ -172,14 +173,37 @@ def check_version_matches(prefix: Literal["ip", "subnet", "range"], version: Any
         raise Invalid(_WRONG_VERSION[prefix], {"version": actual})
 
 
+def prefix_bounds(version: Any, min_prefix: Any, max_prefix: Any) -> Optional[Tuple[int, int]]:
+    """SPEC §4.2 min_prefix / max_prefix: None when both are unset, else (min, max) with unset
+    bounds filled in. Raises TypeError/ValueError for bad configuration."""
+    if min_prefix is None and max_prefix is None:
+        return None
+    for name, v in (("min_prefix", min_prefix), ("max_prefix", max_prefix)):
+        if v is not None and type(v) is not int:
+            raise TypeError(f"{name} must be an integer, got {v!r}")
+    if version not in (4, 6) or type(version) is not int:
+        raise ValueError("min_prefix and max_prefix need version 4 or 6")
+    bits = 32 if version == 4 else 128
+    lo = 0 if min_prefix is None else min_prefix
+    hi = bits if max_prefix is None else max_prefix
+    for name, v in (("min_prefix", lo), ("max_prefix", hi)):
+        if not 0 <= v <= bits:
+            raise ValueError(f"{name} must be between 0 and {bits} for IPv{version}, got {v}")
+    if lo > hi:
+        raise ValueError(f"min_prefix ({lo}) is greater than max_prefix ({hi})")
+    return (lo, hi)
+
+
 def parse_subnet(
     value: str,
     *,
     version: Any = "any",
     allow_netmask: bool = True,
     allow_host_bits: bool = True,
+    bounds: Optional[Tuple[int, int]] = None,
 ) -> Network:
-    """Checks 1-7 of SPEC §4.2 on a value that already passed the common checks."""
+    """Checks 1-8 of SPEC §4.2 on a value that already passed the common checks.
+    ``bounds`` comes from prefix_bounds()."""
     if "/" in value:
         left, _, right = value.partition("/")
         if "/" in right:
@@ -221,6 +245,9 @@ def parse_subnet(
             raise Invalid("subnet.invalid_prefix")
         prefix = int(right)
 
+    if bounds is not None and not bounds[0] <= prefix <= bounds[1]:
+        raise Invalid("subnet.prefix_out_of_range", {"min": bounds[0], "max": bounds[1]})
+
     net = Network(addr.version, addr.value, prefix)
     if not allow_host_bits and net.address != net.first:
         raise Invalid("subnet.host_bits_set", {"network": format_network(net)})
@@ -251,5 +278,41 @@ def in_network(version: int, value: int, net: Network) -> bool:
     return version == net.version and net.first <= value <= net.last
 
 
+def is_usable_host(version: int, value: int, net: Network) -> bool:
+    """SPEC §2.8."""
+    if not in_network(version, value, net):
+        return False
+    if net.version == 4 and net.prefix <= 30:
+        return value != net.first and value != net.last
+    if net.version == 6 and net.prefix <= 126:
+        return value != net.first
+    return True
+
+
 def is_private(addr: Address) -> bool:
     return any(in_network(addr.version, addr.value, n) for n in PRIVATE_NETWORKS)
+
+
+# --- address classes (SPEC §2.7) -----------------------------------------------
+
+CLASS_NETWORKS: List[Tuple[Network, AddressClass]] = [(parse_subnet(n), c) for n, c in CLASS_RANGES]
+
+
+def address_class(addr: Address) -> Optional[AddressClass]:
+    """The class of the first range containing the address; None for unspecified and unclassified addresses."""
+    if addr.value == 0:
+        return None
+    for net, c in CLASS_NETWORKS:
+        if in_network(addr.version, addr.value, net):
+            return c
+    return None
+
+
+def parse_class_list(name: str, value: Any) -> FrozenSet[AddressClass]:
+    """SPEC §2.7 reject_classes. Raises TypeError/ValueError for bad configuration."""
+    if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+        raise TypeError(f"{name} must be a list of address class names")
+    for c in value:
+        if not isinstance(c, str) or c not in ADDRESS_CLASSES:
+            raise ValueError(f"{name}: unknown address class {c!r}; expected one of {', '.join(ADDRESS_CLASSES)}")
+    return frozenset(cast(Sequence[AddressClass], value))

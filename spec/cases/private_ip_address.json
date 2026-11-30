@@ -175,6 +175,90 @@
         "additional_ranges": "10.0.0.0/8"
       },
       "raises": true
+    },
+    {
+      "description": "reject_classes after the private check",
+      "input": "100.64.0.1",
+      "options": {
+        "additional_ranges": [
+          "100.64.0.0/10"
+        ],
+        "reject_classes": [
+          "cgnat"
+        ]
+      },
+      "valid": false,
+      "code": "ip.class_not_allowed",
+      "details": {
+        "class": "cgnat"
+      }
+    },
+    {
+      "description": "additional range counts as private",
+      "input": "100.64.0.1",
+      "options": {
+        "additional_ranges": [
+          "100.64.0.0/10"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "RFC 1918 addresses have no class",
+      "input": "10.0.0.1",
+      "options": {
+        "reject_classes": [
+          "loopback",
+          "link_local",
+          "multicast",
+          "broadcast",
+          "cgnat",
+          "documentation",
+          "benchmarking",
+          "ipv4_mapped",
+          "translation",
+          "reserved"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "ip.not_private comes before the class check",
+      "input": "127.0.0.1",
+      "options": {
+        "reject_classes": [
+          "loopback"
+        ]
+      },
+      "valid": false,
+      "code": "ip.not_private"
+    },
+    {
+      "description": "reject_classes with an IPv6 additional range",
+      "input": "fe80::1",
+      "options": {
+        "additional_ranges": [
+          "fe80::/10"
+        ],
+        "reject_classes": [
+          "link_local"
+        ]
+      },
+      "valid": false,
+      "code": "ip.class_not_allowed",
+      "details": {
+        "class": "link_local"
+      }
+    },
+    {
+      "description": "reject_classes: unknown class",
+      "input": "10.0.0.1",
+      "options": {
+        "reject_classes": [
+          "nope"
+        ]
+      },
+      "raises": true
     }
   ]
 }

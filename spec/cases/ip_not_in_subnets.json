@@ -91,6 +91,72 @@
         "subnets": "10.0.0.0/8"
       },
       "raises": true
+    },
+    {
+      "description": "base option allow_private",
+      "input": "10.0.0.1",
+      "options": {
+        "subnets": [
+          "192.168.0.0/16"
+        ],
+        "allow_private": false
+      },
+      "valid": false,
+      "code": "ip.private"
+    },
+    {
+      "description": "base option allow_private: public address",
+      "input": "8.8.8.8",
+      "options": {
+        "subnets": [
+          "192.168.0.0/16"
+        ],
+        "allow_private": false
+      },
+      "valid": true
+    },
+    {
+      "description": "base option reject_classes",
+      "input": "192.0.2.1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ],
+        "reject_classes": [
+          "documentation"
+        ]
+      },
+      "valid": false,
+      "code": "ip.class_not_allowed",
+      "details": {
+        "class": "documentation"
+      }
+    },
+    {
+      "description": "base option allow_zone_id",
+      "input": "fe80::1%eth0",
+      "options": {
+        "subnets": [
+          "fe80::/10"
+        ],
+        "allow_zone_id": true
+      },
+      "valid": false,
+      "code": "ip.in_subnet",
+      "details": {
+        "subnet": "fe80::/10"
+      }
+    },
+    {
+      "description": "no require_usable option",
+      "input": "10.0.0.1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ],
+        "require_usable": true
+      },
+      "raises": true
     }
   ]
 }

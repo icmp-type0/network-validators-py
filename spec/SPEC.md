@@ -1,6 +1,6 @@
 # Network Validators Specification
 
-**Version:** 0.1.0
+**Version:** 0.2.0
 
 This document defines the behavior of every validator in the `network-validators` libraries. Each language implementation (currently Python and TypeScript) must follow it exactly. Conformance is checked by the shared test cases in [`cases/`](cases/).
 
@@ -35,11 +35,11 @@ Every validator takes a value and an optional set of options, and returns a **re
 
 Error codes are stable API. Renaming or removing a code is a breaking change. Error **messages** are not part of this library: callers map codes to their own text.
 
-Each implementation exports every code in [`codes.json`](codes.json), in the same order, as `ERROR_CODES`, together with a type `ErrorCode` for them.
+Each implementation exports every code in [`codes.json`](codes.json), in the same order, as `ERROR_CODES`, together with a type `ErrorCode` for them. Likewise, it exports the address classes of §2.7, in the order of [`address-classes.json`](address-classes.json), as `ADDRESS_CLASSES`, with a type `AddressClass`.
 
 ### 1.3 Configuration errors
 
-Invalid options (an unknown `version`, a malformed entry in `subnets`, an unknown MAC format, …) are programming errors, not validation failures. They MUST raise (Python: `ValueError` or `TypeError`; TypeScript: `TypeError` or `RangeError`). Configuration errors are raised even when the value itself would be rejected first.
+Invalid options (an unknown `version`, a malformed entry in `subnets`, an unknown MAC format or address class, `min_prefix` without a fixed `version`, …) are programming errors, not validation failures. They MUST raise (Python: `ValueError` or `TypeError`; TypeScript: `TypeError` or `RangeError`). Configuration errors are raised even when the value itself would be rejected first.
 
 ### 1.4 Common checks
 
@@ -101,11 +101,52 @@ Used in `details` values:
 | IPv4 | `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` (RFC 1918) |
 | IPv6 | `fc00::/7` (unique local, RFC 4193) |
 
-Only these count as "private" in v0.1. Loopback, link-local, CGNAT and so on are not private (a classification validator is planned for v0.2). IPv4-mapped IPv6 addresses (`::ffff:10.0.0.1`) are treated as IPv6 and are therefore not private.
+Only these count as "private". Loopback, link-local, CGNAT and so on are address classes (§2.7), not private. IPv4-mapped IPv6 addresses (`::ffff:10.0.0.1`) are treated as IPv6 and are therefore not private.
 
 ### 2.6 Subnet list option (`subnets`, `additional_ranges`)
 
 A list of strings, each a subnet in any form accepted by `subnet` (§4.2) with default options. Host bits are allowed and are masked off. An empty list is allowed. A non-list, an empty string or an unparseable entry is a configuration error.
+
+### 2.7 Address classes
+
+Special-purpose addresses are grouped into **classes**, used by the `reject_classes` option and by `public_ip_address`. The ranges and their order are defined in [`address-classes.json`](address-classes.json); this table is generated from it:
+
+<!-- BEGIN address classes: generated from address-classes.json by scripts/gen_spec_data.py; do not edit -->
+
+| Class | IPv4 | IPv6 |
+|---|---|---|
+| `loopback` | `127.0.0.0/8` | `::1/128` |
+| `link_local` | `169.254.0.0/16` | `fe80::/10` |
+| `multicast` | `224.0.0.0/4` | `ff00::/8` |
+| `broadcast` | `255.255.255.255/32` | — |
+| `cgnat` | `100.64.0.0/10` | — |
+| `documentation` | `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` | `2001:db8::/32`, `3fff::/20` |
+| `benchmarking` | `198.18.0.0/15` | `2001:2::/48` |
+| `ipv4_mapped` | — | `::ffff:0:0/96` |
+| `translation` | — | `64:ff9b::/96`, `64:ff9b:1::/48`, `2002::/16` |
+| `reserved` | `0.0.0.0/8`, `192.0.0.0/24`, `192.88.99.0/24`, `240.0.0.0/4` | `::/8`, `100::/64`, `2001::/23`, `fec0::/10`, `5f00::/16` |
+
+<!-- END address classes -->
+
+- An address belongs to the class of the **first** range in `address-classes.json` that contains it. So `255.255.255.255` is `broadcast`, not `reserved`, and `2001:2::1` is `benchmarking`, not `reserved`. An address that is in no range has no class.
+- The unspecified addresses `0.0.0.0` and `::` have no class, although `0.0.0.0` lies in `0.0.0.0/8`. They are governed by `allow_unspecified`.
+- Private ranges (§2.5) are not classes.
+- An IPv4-mapped address such as `::ffff:127.0.0.1` is in class `ipv4_mapped`. The IPv4 address inside it is not classified.
+- `::/8` is reserved by the IETF (RFC 4291 §2.4). It includes the deprecated IPv4-compatible addresses such as `::127.0.0.1`, which some systems treat as the IPv4 address inside, so they are `reserved`, not public. The ranges in `::/8` listed earlier (`::1/128`, `::ffff:0:0/96`, `64:ff9b::/96`, `64:ff9b:1::/48`) keep their own classes.
+- IPv6 space that IANA has not allocated (outside `2000::/3`, such as `4000::1`) has no class, as in the registries, so `public_ip_address` accepts it.
+- A zone ID does not affect the class.
+- The classes follow the IANA IPv4 and IPv6 Special-Purpose Address Registries (RFC 6890) but are coarser: a whole range has one class, regardless of the registries' per-entry flags such as "globally reachable". Adding a range or changing a range's class is a MINOR version (§11).
+
+**`reject_classes` option.** A list of class names. The empty list (the default) rejects nothing. Duplicates are allowed. A non-list or an unknown class name is a configuration error.
+
+### 2.8 Usable host
+
+An address `a` is a **usable host** of a subnet with prefix length `p` when `a` is in the subnet and:
+
+- IPv4 with `p` ≤ 30: `a` is neither the network address (the first address) nor the broadcast address (the last address);
+- IPv6 with `p` ≤ 126: `a` is not the network address (the subnet-router anycast address).
+
+Every address of an IPv4 `/31` or `/32` and of an IPv6 `/127` or `/128` subnet is a usable host (RFC 3021, RFC 6164).
 
 ---
 
@@ -119,6 +160,7 @@ A list of strings, each a subnet in any form accepted by `subnet` (§4.2) with d
 | `allow_zone_id` | `false` | allow `fe80::1%eth0` |
 | `allow_unspecified` | `true` | allow `0.0.0.0` and `::` |
 | `allow_private` | `true` | allow addresses in §2.5 ranges |
+| `reject_classes` | `[]` | address classes to reject (§2.7) |
 
 Checks after §1.4:
 
@@ -130,6 +172,7 @@ Checks after §1.4:
 | 4 | has zone ID and `allow_zone_id` is false | `ip.zone_id_not_allowed` | |
 | 5 | unspecified address and `allow_unspecified` is false | `ip.unspecified` | |
 | 6 | private (§2.5) and `allow_private` is false | `ip.private` | |
+| 7 | the address's class (§2.7) is in `reject_classes` | `ip.class_not_allowed` | `{"class": "<class>"}` |
 
 ### 3.2 `private_ip_address`
 
@@ -138,12 +181,29 @@ Checks after §1.4:
 | `version` | `"any"` | |
 | `allow_zone_id` | `false` | |
 | `additional_ranges` | `[]` | extra subnets (§2.6) that also count as private |
+| `reject_classes` | `[]` | address classes to reject (§2.7) |
 
 Checks 1–4 of `ip_address`, then:
 
-| # | Condition | Code |
+| # | Condition | Code | Details |
+|---|---|---|---|
+| 5 | not in a §2.5 range and not in any `additional_ranges` entry | `ip.not_private` | |
+| 6 | the address's class (§2.7) is in `reject_classes` | `ip.class_not_allowed` | `{"class": "<class>"}` |
+
+### 3.3 `public_ip_address`
+
+An address that is not unspecified, not private and in no address class: what a "public IP" or "WAN address" field needs.
+
+| Option | Default | Meaning |
 |---|---|---|
-| 5 | not in a §2.5 range and not in any `additional_ranges` entry | `ip.not_private` |
+| `version` | `"any"` | |
+| `allow_zone_id` | `false` | |
+
+Checks 1–4 of `ip_address`, then:
+
+| # | Condition | Code | Details |
+|---|---|---|---|
+| 5 | the address is unspecified, private (§2.5), or has a class (§2.7) | `ip.not_public` | `{"class": "unspecified" \| "private" \| "<class>"}`, the first that applies in that order |
 
 ---
 
@@ -169,6 +229,10 @@ Accepted forms: `10.0.0.0/8`, `10.0.0.0/255.0.0.0`, `10.0.0.0 255.0.0.0` (exactl
 | `version` | `"any"` | |
 | `allow_netmask` | `true` | allow dotted netmask notation (IPv4 only) |
 | `allow_host_bits` | `true` | allow `10.0.0.5/24`; if false the address must be the network address |
+| `min_prefix` | unset | smallest allowed prefix length |
+| `max_prefix` | unset | largest allowed prefix length |
+
+`min_prefix` and `max_prefix` are integers from 0 to 32 (`version` 4) or 128 (`version` 6). Setting either while `version` is `"any"`, a value outside that range, a boolean, or `min_prefix` > `max_prefix` is a configuration error.
 
 Checks after §1.4:
 
@@ -180,7 +244,8 @@ Checks after §1.4:
 | 4 | right side contains `.` and `allow_netmask` is false | `subnet.netmask_not_allowed` | |
 | 5 | right side contains `.` and (address is IPv6, or right side fails `netmask`) | `subnet.invalid_netmask` | |
 | 6 | right side has no `.` and is not 1–3 ASCII digits without a leading zero (except `0` itself) with value ≤ 32 (IPv4) / 128 (IPv6) | `subnet.invalid_prefix` | |
-| 7 | host bits set and `allow_host_bits` is false | `subnet.host_bits_set` | `{"network": "<canonical subnet>"}` |
+| 7 | the prefix length (for a netmask, its number of one bits) is below `min_prefix` or above `max_prefix` | `subnet.prefix_out_of_range` | `{"min": n, "max": m}`; an unset bound is reported as 0, or as 32 / 128 |
+| 8 | host bits set and `allow_host_bits` is false | `subnet.host_bits_set` | `{"network": "<canonical subnet>"}` |
 
 ### 4.3 `private_subnet`
 
@@ -188,9 +253,26 @@ Options of `subnet`, plus `additional_ranges` (default `[]`, §2.6). Checks of `
 
 | # | Condition | Code |
 |---|---|---|
-| 8 | the whole subnet (network to last address) is not inside a single §2.5 range or `additional_ranges` entry | `subnet.not_private` |
+| 9 | the whole subnet (network to last address) is not inside a single §2.5 range or `additional_ranges` entry | `subnet.not_private` |
 
 Note: `10.0.0.0/7` is not private even though its first address is.
+
+### 4.4 `ip_interface`
+
+An address together with its subnet, as configured on a network interface: `10.0.0.5/24`, `10.0.0.5 255.255.255.0`, `2001:db8::5/64`. The address must be a usable host (§2.8) of the subnet.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `version` | `"any"` | |
+| `allow_netmask` | `true` | as `subnet` |
+| `min_prefix`, `max_prefix` | unset | as `subnet` |
+
+Checks 1–7 of `subnet`, with the same codes, then:
+
+| # | Condition | Code |
+|---|---|---|
+| 8 | the address is the network address, and the subnet is IPv4 with prefix ≤ 30 or IPv6 with prefix ≤ 126 | `interface.network_address` |
+| 9 | the address is the broadcast address, and the subnet is IPv4 with prefix ≤ 30 | `interface.broadcast_address` |
 
 ---
 
@@ -204,6 +286,12 @@ Form: `<start>-<end>`, with optional spaces (U+0020) around the `-`. Example: `1
 |---|---|---|
 | `version` | `"any"` | |
 | `allow_single` | `false` | also accept a single address (treated as `a-a`) |
+| `allow_short` | `false` | accept an IPv4 end given as its last octet only: `10.0.0.1-50` |
+| `max_size` | unset | the largest allowed number of addresses, counting both ends |
+
+`max_size` is a positive integer. Zero, a negative number or a boolean is a configuration error.
+
+**Short form.** When `allow_short` is true, the start is an IPv4 address and the end consists only of ASCII digits, the end is the start with its last octet replaced. The end must then be 1–3 digits without a leading zero (except `0` itself) with value ≤ 255; otherwise check 3 fails. Short forms are IPv4 only.
 
 Checks after §1.4:
 
@@ -215,22 +303,24 @@ Checks after §1.4:
 | 4 | start and end are different families | `range.mixed_versions` | |
 | 5 | family ≠ `version` | `range.wrong_version` | `{"version": 4 \| 6}` |
 | 6 | start > end | `range.descending` | |
-
-Short forms such as `10.0.0.1-50` are planned for v0.2.
+| 7 | the range has more than `max_size` addresses | `range.too_large` | `{"max": n}` |
 
 ---
 
 ## 6. Relationships
 
-All take a required `subnets` option (§2.6) and an optional `version` (default `"any"`). The value is first validated by the base validator named below using that `version` and default options for everything else, and its error is returned unchanged. Subnets of a different family than the value never match. "Matching subnet" in details is the entry **exactly as given** in `subnets`, and the first match in list order is reported.
+All take a required `subnets` option (§2.6), an optional `version` (default `"any"`), and the options of their base validator named below (for example `allow_private` and `reject_classes` for `ip_address`, `allow_host_bits` and `min_prefix` for `subnet`, `allow_short` and `max_size` for `ip_range`). The value is first validated by the base validator with those options, and its error is returned unchanged. Subnets of a different family than the value never match. "Matching subnet" in details is the entry **exactly as given** in `subnets`, and the first match in list order is reported.
 
 | Validator | Base | Fails when | Code | Details |
 |---|---|---|---|---|
 | `ip_in_subnets` | `ip_address` | the address is in none of `subnets` | `ip.not_in_subnets` | |
+| `ip_in_subnets` with `require_usable` | `ip_address` | the address is in at least one of `subnets`, but a usable host (§2.8) of none of them | `ip.not_usable_host` | `{"subnet": "<entry>"}`, the first entry that contains the address |
 | `ip_not_in_subnets` | `ip_address` | the address is in one of `subnets` | `ip.in_subnet` | `{"subnet": "<entry>"}` |
 | `subnet_in_subnets` | `subnet` | the value is not fully contained in a single entry | `subnet.not_in_subnets` | |
 | `subnet_not_overlapping` | `subnet` | the value shares any address with an entry | `subnet.overlaps` | `{"subnet": "<entry>"}` |
 | `ip_range_not_overlapping` | `ip_range` | the range shares any address with an entry | `range.overlaps` | `{"subnet": "<entry>"}` |
+
+`ip_in_subnets` has one more option, `require_usable` (default `false`): the address must be a usable host (§2.8) of a matching subnet, for example a gateway, which must not be its subnet's network or broadcast address.
 
 ---
 
@@ -275,6 +365,7 @@ A hostname/FQDN **or** an IP address, as typed into a "server" field.
 | `allow_zone_id` | `false` | see `ip_address` |
 | `allow_unspecified` | `true` | see `ip_address` |
 | `allow_private` | `true` | see `ip_address` |
+| `reject_classes` | `[]` | see `ip_address` |
 | `allow_single_label` | `true` | if false, names are checked as `fqdn` instead of `hostname` |
 | `allow_wildcard`, `allow_underscore`, `allow_trailing_dot` | as §7.1 | |
 

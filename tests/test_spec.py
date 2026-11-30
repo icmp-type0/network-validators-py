@@ -62,12 +62,17 @@ def test_case(validator, case):
         assert result.details == case["details"]
 
 
+def test_address_classes_match_address_classes_json():
+    data = json.loads((SPEC_DIR / "address-classes.json").read_text(encoding="utf-8"))
+    assert list(nv.ADDRESS_CLASSES) == list(data["classes"])
+
+
 def test_error_codes_match_codes_json():
     assert list(nv.ERROR_CODES) == list(CODES_IN_ORDER)
 
 
 def test_all_lists_every_public_name():
-    public = {n for n in dir(nv) if n.startswith(("validate_", "is_"))} | {"ERROR_CODES", "ErrorCode", "SPEC_VERSION", "ValidationResult"}
+    public = {n for n in dir(nv) if n.startswith(("validate_", "is_"))} | {"ADDRESS_CLASSES", "AddressClass", "ERROR_CODES", "ErrorCode", "SPEC_VERSION", "ValidationResult"}
     assert set(nv.__all__) == public
 
 

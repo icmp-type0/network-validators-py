@@ -1,0 +1,955 @@
+{
+  "validator": "public_ip_address",
+  "cases": [
+    {
+      "description": "public IPv4",
+      "input": "8.8.8.8",
+      "valid": true
+    },
+    {
+      "description": "public IPv4 (2)",
+      "input": "1.1.1.1",
+      "valid": true
+    },
+    {
+      "description": "public IPv6",
+      "input": "2606:4700:4700::1111",
+      "valid": true
+    },
+    {
+      "description": "RFC 1918 10/8",
+      "input": "10.0.0.1",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "private"
+      }
+    },
+    {
+      "description": "RFC 1918 172.16/12 last address",
+      "input": "172.31.255.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "private"
+      }
+    },
+    {
+      "description": "just above 172.16/12",
+      "input": "172.32.0.0",
+      "valid": true
+    },
+    {
+      "description": "RFC 1918 192.168/16",
+      "input": "192.168.0.1",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "private"
+      }
+    },
+    {
+      "description": "unique local fc00::/7",
+      "input": "fd12:3456::1",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "private"
+      }
+    },
+    {
+      "description": "unspecified IPv4",
+      "input": "0.0.0.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "unspecified"
+      }
+    },
+    {
+      "description": "unspecified IPv6",
+      "input": "::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "unspecified"
+      }
+    },
+    {
+      "description": "IPv4-mapped public address",
+      "input": "::ffff:8.8.8.8",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "ipv4_mapped"
+      }
+    },
+    {
+      "description": "zone ID allowed, link-local",
+      "input": "fe80::1%eth0",
+      "options": {
+        "allow_zone_id": true
+      },
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "link_local"
+      }
+    },
+    {
+      "description": "zone ID not allowed by default",
+      "input": "fe80::1%eth0",
+      "valid": false,
+      "code": "ip.zone_id_not_allowed"
+    },
+    {
+      "description": "version 4 only",
+      "input": "2606:4700:4700::1111",
+      "options": {
+        "version": 4
+      },
+      "valid": false,
+      "code": "ip.wrong_version",
+      "details": {
+        "version": 6
+      }
+    },
+    {
+      "description": "version 6",
+      "input": "2606:4700:4700::1111",
+      "options": {
+        "version": 6
+      },
+      "valid": true
+    },
+    {
+      "description": "leading zero",
+      "input": "010.0.0.1",
+      "valid": false,
+      "code": "ip.leading_zero"
+    },
+    {
+      "description": "not an address",
+      "input": "1.2.3",
+      "valid": false,
+      "code": "ip.invalid"
+    },
+    {
+      "description": "not a string",
+      "input": 8,
+      "valid": false,
+      "code": "not_string"
+    },
+    {
+      "description": "empty",
+      "input": "",
+      "valid": false,
+      "code": "empty"
+    },
+    {
+      "description": "whitespace",
+      "input": " 8.8.8.8",
+      "valid": false,
+      "code": "whitespace"
+    },
+    {
+      "description": "no reject_classes option",
+      "input": "8.8.8.8",
+      "options": {
+        "reject_classes": [
+          "loopback"
+        ]
+      },
+      "raises": true
+    },
+    {
+      "description": "no allow_private option",
+      "input": "8.8.8.8",
+      "options": {
+        "allow_private": true
+      },
+      "raises": true
+    },
+    {
+      "description": "version 5",
+      "input": "8.8.8.8",
+      "options": {
+        "version": 5
+      },
+      "raises": true
+    },
+    {
+      "description": "first address of 127.0.0.0/8 (loopback)",
+      "input": "127.0.0.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "loopback"
+      }
+    },
+    {
+      "description": "last address of 127.0.0.0/8 (loopback)",
+      "input": "127.255.255.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "loopback"
+      }
+    },
+    {
+      "description": "just below 127.0.0.0/8 (loopback)",
+      "input": "126.255.255.255",
+      "valid": true
+    },
+    {
+      "description": "just above 127.0.0.0/8 (loopback)",
+      "input": "128.0.0.0",
+      "valid": true
+    },
+    {
+      "description": "first address of ::1/128 (loopback)",
+      "input": "::1",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "loopback"
+      }
+    },
+    {
+      "description": "just below ::1/128 (loopback)",
+      "input": "::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "unspecified"
+      }
+    },
+    {
+      "description": "just above ::1/128 (loopback)",
+      "input": "::2",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "first address of 169.254.0.0/16 (link_local)",
+      "input": "169.254.0.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "link_local"
+      }
+    },
+    {
+      "description": "last address of 169.254.0.0/16 (link_local)",
+      "input": "169.254.255.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "link_local"
+      }
+    },
+    {
+      "description": "just below 169.254.0.0/16 (link_local)",
+      "input": "169.253.255.255",
+      "valid": true
+    },
+    {
+      "description": "just above 169.254.0.0/16 (link_local)",
+      "input": "169.255.0.0",
+      "valid": true
+    },
+    {
+      "description": "first address of fe80::/10 (link_local)",
+      "input": "fe80::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "link_local"
+      }
+    },
+    {
+      "description": "last address of fe80::/10 (link_local)",
+      "input": "febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "link_local"
+      }
+    },
+    {
+      "description": "just below fe80::/10 (link_local)",
+      "input": "fe7f:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": true
+    },
+    {
+      "description": "just above fe80::/10 (link_local)",
+      "input": "fec0::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "first address of 224.0.0.0/4 (multicast)",
+      "input": "224.0.0.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "multicast"
+      }
+    },
+    {
+      "description": "last address of 224.0.0.0/4 (multicast)",
+      "input": "239.255.255.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "multicast"
+      }
+    },
+    {
+      "description": "just below 224.0.0.0/4 (multicast)",
+      "input": "223.255.255.255",
+      "valid": true
+    },
+    {
+      "description": "just above 224.0.0.0/4 (multicast)",
+      "input": "240.0.0.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "first address of ff00::/8 (multicast)",
+      "input": "ff00::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "multicast"
+      }
+    },
+    {
+      "description": "last address of ff00::/8 (multicast)",
+      "input": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "multicast"
+      }
+    },
+    {
+      "description": "just below ff00::/8 (multicast)",
+      "input": "feff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "first address of 255.255.255.255/32 (broadcast)",
+      "input": "255.255.255.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "broadcast"
+      }
+    },
+    {
+      "description": "just below 255.255.255.255/32 (broadcast)",
+      "input": "255.255.255.254",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "first address of 100.64.0.0/10 (cgnat)",
+      "input": "100.64.0.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "cgnat"
+      }
+    },
+    {
+      "description": "last address of 100.64.0.0/10 (cgnat)",
+      "input": "100.127.255.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "cgnat"
+      }
+    },
+    {
+      "description": "just below 100.64.0.0/10 (cgnat)",
+      "input": "100.63.255.255",
+      "valid": true
+    },
+    {
+      "description": "just above 100.64.0.0/10 (cgnat)",
+      "input": "100.128.0.0",
+      "valid": true
+    },
+    {
+      "description": "first address of 192.0.2.0/24 (documentation)",
+      "input": "192.0.2.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "documentation"
+      }
+    },
+    {
+      "description": "last address of 192.0.2.0/24 (documentation)",
+      "input": "192.0.2.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "documentation"
+      }
+    },
+    {
+      "description": "just below 192.0.2.0/24 (documentation)",
+      "input": "192.0.1.255",
+      "valid": true
+    },
+    {
+      "description": "just above 192.0.2.0/24 (documentation)",
+      "input": "192.0.3.0",
+      "valid": true
+    },
+    {
+      "description": "first address of 198.51.100.0/24 (documentation)",
+      "input": "198.51.100.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "documentation"
+      }
+    },
+    {
+      "description": "last address of 198.51.100.0/24 (documentation)",
+      "input": "198.51.100.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "documentation"
+      }
+    },
+    {
+      "description": "just below 198.51.100.0/24 (documentation)",
+      "input": "198.51.99.255",
+      "valid": true
+    },
+    {
+      "description": "just above 198.51.100.0/24 (documentation)",
+      "input": "198.51.101.0",
+      "valid": true
+    },
+    {
+      "description": "first address of 203.0.113.0/24 (documentation)",
+      "input": "203.0.113.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "documentation"
+      }
+    },
+    {
+      "description": "last address of 203.0.113.0/24 (documentation)",
+      "input": "203.0.113.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "documentation"
+      }
+    },
+    {
+      "description": "just below 203.0.113.0/24 (documentation)",
+      "input": "203.0.112.255",
+      "valid": true
+    },
+    {
+      "description": "just above 203.0.113.0/24 (documentation)",
+      "input": "203.0.114.0",
+      "valid": true
+    },
+    {
+      "description": "first address of 2001:db8::/32 (documentation)",
+      "input": "2001:db8::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "documentation"
+      }
+    },
+    {
+      "description": "last address of 2001:db8::/32 (documentation)",
+      "input": "2001:db8:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "documentation"
+      }
+    },
+    {
+      "description": "just below 2001:db8::/32 (documentation)",
+      "input": "2001:db7:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": true
+    },
+    {
+      "description": "just above 2001:db8::/32 (documentation)",
+      "input": "2001:db9::",
+      "valid": true
+    },
+    {
+      "description": "first address of 3fff::/20 (documentation)",
+      "input": "3fff::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "documentation"
+      }
+    },
+    {
+      "description": "last address of 3fff::/20 (documentation)",
+      "input": "3fff:fff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "documentation"
+      }
+    },
+    {
+      "description": "just below 3fff::/20 (documentation)",
+      "input": "3ffe:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": true
+    },
+    {
+      "description": "just above 3fff::/20 (documentation)",
+      "input": "3fff:1000::",
+      "valid": true
+    },
+    {
+      "description": "first address of 198.18.0.0/15 (benchmarking)",
+      "input": "198.18.0.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "benchmarking"
+      }
+    },
+    {
+      "description": "last address of 198.18.0.0/15 (benchmarking)",
+      "input": "198.19.255.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "benchmarking"
+      }
+    },
+    {
+      "description": "just below 198.18.0.0/15 (benchmarking)",
+      "input": "198.17.255.255",
+      "valid": true
+    },
+    {
+      "description": "just above 198.18.0.0/15 (benchmarking)",
+      "input": "198.20.0.0",
+      "valid": true
+    },
+    {
+      "description": "first address of 2001:2::/48 (benchmarking)",
+      "input": "2001:2::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "benchmarking"
+      }
+    },
+    {
+      "description": "last address of 2001:2::/48 (benchmarking)",
+      "input": "2001:2:0:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "benchmarking"
+      }
+    },
+    {
+      "description": "just below 2001:2::/48 (benchmarking)",
+      "input": "2001:1:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "just above 2001:2::/48 (benchmarking)",
+      "input": "2001:2:1::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "first address of ::ffff:0.0.0.0/96 (ipv4_mapped)",
+      "input": "::ffff:0:0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "ipv4_mapped"
+      }
+    },
+    {
+      "description": "last address of ::ffff:0.0.0.0/96 (ipv4_mapped)",
+      "input": "::ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "ipv4_mapped"
+      }
+    },
+    {
+      "description": "just below ::ffff:0.0.0.0/96 (ipv4_mapped)",
+      "input": "::fffe:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "just above ::ffff:0.0.0.0/96 (ipv4_mapped)",
+      "input": "::1:0:0:0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "first address of 64:ff9b::/96 (translation)",
+      "input": "64:ff9b::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "translation"
+      }
+    },
+    {
+      "description": "last address of 64:ff9b::/96 (translation)",
+      "input": "64:ff9b::ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "translation"
+      }
+    },
+    {
+      "description": "just below 64:ff9b::/96 (translation)",
+      "input": "64:ff9a:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "just above 64:ff9b::/96 (translation)",
+      "input": "64:ff9b::1:0:0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "first address of 64:ff9b:1::/48 (translation)",
+      "input": "64:ff9b:1::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "translation"
+      }
+    },
+    {
+      "description": "last address of 64:ff9b:1::/48 (translation)",
+      "input": "64:ff9b:1:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "translation"
+      }
+    },
+    {
+      "description": "just below 64:ff9b:1::/48 (translation)",
+      "input": "64:ff9b:0:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "just above 64:ff9b:1::/48 (translation)",
+      "input": "64:ff9b:2::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "first address of 2002::/16 (translation)",
+      "input": "2002::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "translation"
+      }
+    },
+    {
+      "description": "last address of 2002::/16 (translation)",
+      "input": "2002:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "translation"
+      }
+    },
+    {
+      "description": "just below 2002::/16 (translation)",
+      "input": "2001:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": true
+    },
+    {
+      "description": "just above 2002::/16 (translation)",
+      "input": "2003::",
+      "valid": true
+    },
+    {
+      "description": "first address of 0.0.0.0/8 (reserved)",
+      "input": "0.0.0.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "unspecified"
+      }
+    },
+    {
+      "description": "last address of 0.0.0.0/8 (reserved)",
+      "input": "0.255.255.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "just above 0.0.0.0/8 (reserved)",
+      "input": "1.0.0.0",
+      "valid": true
+    },
+    {
+      "description": "first address of 192.0.0.0/24 (reserved)",
+      "input": "192.0.0.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "last address of 192.0.0.0/24 (reserved)",
+      "input": "192.0.0.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "just below 192.0.0.0/24 (reserved)",
+      "input": "191.255.255.255",
+      "valid": true
+    },
+    {
+      "description": "just above 192.0.0.0/24 (reserved)",
+      "input": "192.0.1.0",
+      "valid": true
+    },
+    {
+      "description": "first address of 192.88.99.0/24 (reserved)",
+      "input": "192.88.99.0",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "last address of 192.88.99.0/24 (reserved)",
+      "input": "192.88.99.255",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "just below 192.88.99.0/24 (reserved)",
+      "input": "192.88.98.255",
+      "valid": true
+    },
+    {
+      "description": "just above 192.88.99.0/24 (reserved)",
+      "input": "192.88.100.0",
+      "valid": true
+    },
+    {
+      "description": "first address of 100::/64 (reserved)",
+      "input": "100::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "last address of 100::/64 (reserved)",
+      "input": "100::ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "just below 100::/64: last address of ::/8 (reserved)",
+      "input": "ff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "just above 100::/64 (reserved)",
+      "input": "100:0:0:1::",
+      "valid": true
+    },
+    {
+      "description": "first address of 2001::/23 (reserved)",
+      "input": "2001::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "last address of 2001::/23 (reserved)",
+      "input": "2001:1ff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "just below 2001::/23 (reserved)",
+      "input": "2000:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": true
+    },
+    {
+      "description": "just above 2001::/23 (reserved)",
+      "input": "2001:200::",
+      "valid": true
+    },
+    {
+      "description": "first address of 5f00::/16 (reserved)",
+      "input": "5f00::",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "last address of 5f00::/16 (reserved)",
+      "input": "5f00:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "just below 5f00::/16 (reserved)",
+      "input": "5eff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "valid": true
+    },
+    {
+      "description": "just above 5f00::/16 (reserved)",
+      "input": "5f01::",
+      "valid": true
+    },
+    {
+      "description": "IPv4-compatible loopback ::127.0.0.1",
+      "input": "::127.0.0.1",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "IPv4-compatible private ::10.0.0.1",
+      "input": "::10.0.0.1",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "IPv4-compatible public ::8.8.8.8 is still reserved",
+      "input": "::8.8.8.8",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "::2 (::/8)",
+      "input": "::2",
+      "valid": false,
+      "code": "ip.not_public",
+      "details": {
+        "class": "reserved"
+      }
+    },
+    {
+      "description": "unallocated 4000::1 is public",
+      "input": "4000::1",
+      "valid": true
+    },
+    {
+      "description": "unallocated e000::1 is public",
+      "input": "e000::1",
+      "valid": true
+    }
+  ]
+}

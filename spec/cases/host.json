@@ -179,6 +179,86 @@
         "allow_ipv4": true
       },
       "raises": true
+    },
+    {
+      "description": "reject_classes on an IP",
+      "input": "127.0.0.1",
+      "options": {
+        "reject_classes": [
+          "loopback"
+        ]
+      },
+      "valid": false,
+      "code": "ip.class_not_allowed",
+      "details": {
+        "class": "loopback"
+      }
+    },
+    {
+      "description": "reject_classes on an IPv6",
+      "input": "::1",
+      "options": {
+        "reject_classes": [
+          "loopback"
+        ]
+      },
+      "valid": false,
+      "code": "ip.class_not_allowed",
+      "details": {
+        "class": "loopback"
+      }
+    },
+    {
+      "description": "reject_classes does not affect names",
+      "input": "localhost",
+      "options": {
+        "reject_classes": [
+          "loopback",
+          "link_local",
+          "multicast",
+          "broadcast",
+          "cgnat",
+          "documentation",
+          "benchmarking",
+          "ipv4_mapped",
+          "translation",
+          "reserved"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "reject_classes: documentation address",
+      "input": "192.0.2.10",
+      "options": {
+        "reject_classes": [
+          "loopback",
+          "link_local",
+          "multicast",
+          "broadcast",
+          "cgnat",
+          "documentation",
+          "benchmarking",
+          "ipv4_mapped",
+          "translation",
+          "reserved"
+        ]
+      },
+      "valid": false,
+      "code": "ip.class_not_allowed",
+      "details": {
+        "class": "documentation"
+      }
+    },
+    {
+      "description": "reject_classes: unknown class",
+      "input": "example.com",
+      "options": {
+        "reject_classes": [
+          "nope"
+        ]
+      },
+      "raises": true
     }
   ]
 }

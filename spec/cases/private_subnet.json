@@ -149,6 +149,62 @@
         "additional_ranges": "100.64.0.0/10"
       },
       "raises": true
+    },
+    {
+      "description": "prefix bounds on private_subnet",
+      "input": "10.0.0.0/8",
+      "options": {
+        "version": 4,
+        "min_prefix": 16
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 16,
+        "max": 32
+      }
+    },
+    {
+      "description": "prefix bounds on private_subnet: in range",
+      "input": "192.168.1.0/24",
+      "options": {
+        "version": 4,
+        "min_prefix": 16,
+        "max_prefix": 28
+      },
+      "valid": true
+    },
+    {
+      "description": "prefix bounds before the private check",
+      "input": "1.0.0.0/8",
+      "options": {
+        "version": 4,
+        "min_prefix": 16
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 16,
+        "max": 32
+      }
+    },
+    {
+      "description": "private check after prefix bounds pass",
+      "input": "1.0.0.0/16",
+      "options": {
+        "version": 4,
+        "min_prefix": 16
+      },
+      "valid": false,
+      "code": "subnet.not_private"
+    },
+    {
+      "description": "prefix bounds on private_subnet: version any",
+      "input": "10.0.0.0/16",
+      "options": {
+        "min_prefix": 16
+      },
+      "raises": true
     }
   ]
 }

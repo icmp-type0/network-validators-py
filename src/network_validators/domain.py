@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import string
-from typing import Any
+from typing import Any, Sequence
 
+from ._addr import parse_class_list
+from ._classes import AddressClass
 from ._core import ASCII_DIGITS, Invalid, ValidationResult, Version, check_bool, check_common, check_version, run, is_ascii_digits
 from .ip import validate_ip_address
 
@@ -104,6 +106,7 @@ def validate_host(
     allow_zone_id: bool = False,
     allow_unspecified: bool = True,
     allow_private: bool = True,
+    reject_classes: Sequence[AddressClass] = (),
     allow_single_label: bool = True,
     allow_wildcard: bool = False,
     allow_underscore: bool = False,
@@ -112,6 +115,7 @@ def validate_host(
     """Validate a hostname/FQDN or an IP address, as typed into a "server" field."""
     check_version(version)
     check_bool("allow_single_label", allow_single_label)
+    parse_class_list("reject_classes", reject_classes)  # a configuration error raises even for names
     ip_opts = dict(
         version=version,
         allow_zone_id=allow_zone_id,
@@ -131,7 +135,7 @@ def validate_host(
     if not common.valid:
         return common
     if ":" in value or all(c in _IP_CHARS for c in value):
-        return validate_ip_address(value, **ip_opts)  # type: ignore[arg-type]
+        return validate_ip_address(value, **ip_opts, reject_classes=reject_classes)  # type: ignore[arg-type]
     if allow_single_label:
         return validate_hostname(value, **name_opts)
     return validate_fqdn(value, **name_opts)

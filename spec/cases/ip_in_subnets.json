@@ -154,6 +154,302 @@
       "input": "10.0.0.1",
       "options": {},
       "raises": true
+    },
+    {
+      "description": "require_usable: a usable host",
+      "input": "10.0.0.1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ],
+        "require_usable": true
+      },
+      "valid": true
+    },
+    {
+      "description": "require_usable: network address",
+      "input": "10.0.0.0",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ],
+        "require_usable": true
+      },
+      "valid": false,
+      "code": "ip.not_usable_host",
+      "details": {
+        "subnet": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "require_usable: broadcast address",
+      "input": "10.0.0.255",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ],
+        "require_usable": true
+      },
+      "valid": false,
+      "code": "ip.not_usable_host",
+      "details": {
+        "subnet": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "require_usable: outside every subnet",
+      "input": "10.0.1.1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ],
+        "require_usable": true
+      },
+      "valid": false,
+      "code": "ip.not_in_subnets"
+    },
+    {
+      "description": "require_usable: off by default",
+      "input": "10.0.0.0",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "require_usable: broadcast of the first subnet, usable in a later, larger one",
+      "input": "10.0.0.255",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24",
+          "10.0.0.0/16"
+        ],
+        "require_usable": true
+      },
+      "valid": true
+    },
+    {
+      "description": "require_usable: first subnet that contains the address is reported",
+      "input": "10.0.0.0",
+      "options": {
+        "subnets": [
+          "192.168.0.0/16",
+          "10.0.0.0/24",
+          "10.0.0.0/25"
+        ],
+        "require_usable": true
+      },
+      "valid": false,
+      "code": "ip.not_usable_host",
+      "details": {
+        "subnet": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "require_usable: /31 lower address",
+      "input": "10.0.0.0",
+      "options": {
+        "subnets": [
+          "10.0.0.0/31"
+        ],
+        "require_usable": true
+      },
+      "valid": true
+    },
+    {
+      "description": "require_usable: /32",
+      "input": "10.0.0.7",
+      "options": {
+        "subnets": [
+          "10.0.0.7/32"
+        ],
+        "require_usable": true
+      },
+      "valid": true
+    },
+    {
+      "description": "require_usable: /30 network",
+      "input": "10.0.0.4",
+      "options": {
+        "subnets": [
+          "10.0.0.4/30"
+        ],
+        "require_usable": true
+      },
+      "valid": false,
+      "code": "ip.not_usable_host",
+      "details": {
+        "subnet": "10.0.0.4/30"
+      }
+    },
+    {
+      "description": "require_usable: IPv6 subnet-router anycast",
+      "input": "2001:db8::",
+      "options": {
+        "subnets": [
+          "2001:db8::/64"
+        ],
+        "require_usable": true
+      },
+      "valid": false,
+      "code": "ip.not_usable_host",
+      "details": {
+        "subnet": "2001:db8::/64"
+      }
+    },
+    {
+      "description": "require_usable: IPv6 last address is usable",
+      "input": "2001:db8::ffff:ffff:ffff:ffff",
+      "options": {
+        "subnets": [
+          "2001:db8::/64"
+        ],
+        "require_usable": true
+      },
+      "valid": true
+    },
+    {
+      "description": "require_usable: IPv6 /127",
+      "input": "2001:db8::",
+      "options": {
+        "subnets": [
+          "2001:db8::/127"
+        ],
+        "require_usable": true
+      },
+      "valid": true
+    },
+    {
+      "description": "require_usable: entry reported as given (host bits)",
+      "input": "10.0.0.0",
+      "options": {
+        "subnets": [
+          "10.0.0.5/24"
+        ],
+        "require_usable": true
+      },
+      "valid": false,
+      "code": "ip.not_usable_host",
+      "details": {
+        "subnet": "10.0.0.5/24"
+      }
+    },
+    {
+      "description": "require_usable: entry reported as given (netmask)",
+      "input": "10.0.0.255",
+      "options": {
+        "subnets": [
+          "10.0.0.0 255.255.255.0"
+        ],
+        "require_usable": true
+      },
+      "valid": false,
+      "code": "ip.not_usable_host",
+      "details": {
+        "subnet": "10.0.0.0 255.255.255.0"
+      }
+    },
+    {
+      "description": "require_usable: not a boolean",
+      "input": "10.0.0.1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ],
+        "require_usable": "yes"
+      },
+      "raises": true
+    },
+    {
+      "description": "base option allow_private",
+      "input": "10.0.0.1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ],
+        "allow_private": false
+      },
+      "valid": false,
+      "code": "ip.private"
+    },
+    {
+      "description": "base option reject_classes",
+      "input": "127.0.0.1",
+      "options": {
+        "subnets": [
+          "127.0.0.0/8"
+        ],
+        "reject_classes": [
+          "loopback"
+        ]
+      },
+      "valid": false,
+      "code": "ip.class_not_allowed",
+      "details": {
+        "class": "loopback"
+      }
+    },
+    {
+      "description": "base option allow_zone_id",
+      "input": "fe80::1%eth0",
+      "options": {
+        "subnets": [
+          "fe80::/10"
+        ],
+        "allow_zone_id": true
+      },
+      "valid": true
+    },
+    {
+      "description": "zone ID not allowed by default",
+      "input": "fe80::1%eth0",
+      "options": {
+        "subnets": [
+          "fe80::/10"
+        ]
+      },
+      "valid": false,
+      "code": "ip.zone_id_not_allowed"
+    },
+    {
+      "description": "base option allow_unspecified",
+      "input": "0.0.0.0",
+      "options": {
+        "subnets": [
+          "0.0.0.0/8"
+        ],
+        "allow_unspecified": false
+      },
+      "valid": false,
+      "code": "ip.unspecified"
+    },
+    {
+      "description": "base checks come before require_usable",
+      "input": "10.0.0.0",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ],
+        "require_usable": true,
+        "allow_private": false
+      },
+      "valid": false,
+      "code": "ip.private"
+    },
+    {
+      "description": "base option reject_classes: unknown class",
+      "input": "10.0.0.1",
+      "options": {
+        "subnets": [
+          "10.0.0.0/24"
+        ],
+        "reject_classes": [
+          "nope"
+        ]
+      },
+      "raises": true
     }
   ]
 }

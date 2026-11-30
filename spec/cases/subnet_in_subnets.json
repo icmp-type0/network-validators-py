@@ -85,6 +85,73 @@
       },
       "valid": false,
       "code": "subnet.invalid_prefix"
+    },
+    {
+      "description": "base option allow_host_bits",
+      "input": "10.0.0.5/24",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ],
+        "allow_host_bits": false
+      },
+      "valid": false,
+      "code": "subnet.host_bits_set",
+      "details": {
+        "network": "10.0.0.0/24"
+      }
+    },
+    {
+      "description": "base option min_prefix",
+      "input": "10.1.0.0/16",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ],
+        "version": 4,
+        "min_prefix": 24
+      },
+      "valid": false,
+      "code": "subnet.prefix_out_of_range",
+      "details": {
+        "min": 24,
+        "max": 32
+      }
+    },
+    {
+      "description": "base option min_prefix: in range",
+      "input": "10.1.2.0/24",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ],
+        "version": 4,
+        "min_prefix": 24
+      },
+      "valid": true
+    },
+    {
+      "description": "base option allow_netmask",
+      "input": "10.0.0.0 255.255.255.0",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ],
+        "allow_netmask": false
+      },
+      "valid": false,
+      "code": "subnet.netmask_not_allowed"
+    },
+    {
+      "description": "base option min_prefix needs a version",
+      "input": "10.1.0.0/16",
+      "options": {
+        "subnets": [
+          "10.0.0.0/8"
+        ],
+        "min_prefix": 24
+      },
+      "raises": true
     }
   ]
 }

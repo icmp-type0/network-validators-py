@@ -87,6 +87,87 @@
       },
       "valid": false,
       "code": "range.descending"
+    },
+    {
+      "description": "base option allow_short: overlapping",
+      "input": "10.0.0.1-50",
+      "options": {
+        "subnets": [
+          "10.0.0.40/29"
+        ],
+        "allow_short": true
+      },
+      "valid": false,
+      "code": "range.overlaps",
+      "details": {
+        "subnet": "10.0.0.40/29"
+      }
+    },
+    {
+      "description": "base option allow_short: not overlapping",
+      "input": "10.0.0.1-30",
+      "options": {
+        "subnets": [
+          "10.0.0.40/29"
+        ],
+        "allow_short": true
+      },
+      "valid": true
+    },
+    {
+      "description": "short form needs allow_short",
+      "input": "10.0.0.1-30",
+      "options": {
+        "subnets": [
+          "10.0.0.40/29"
+        ]
+      },
+      "valid": false,
+      "code": "range.invalid_address",
+      "details": {
+        "position": "end"
+      }
+    },
+    {
+      "description": "base option allow_single",
+      "input": "10.0.0.42",
+      "options": {
+        "subnets": [
+          "10.0.0.40/29"
+        ],
+        "allow_single": true
+      },
+      "valid": false,
+      "code": "range.overlaps",
+      "details": {
+        "subnet": "10.0.0.40/29"
+      }
+    },
+    {
+      "description": "base option max_size",
+      "input": "10.0.0.1-10.0.0.100",
+      "options": {
+        "subnets": [
+          "192.168.0.0/16"
+        ],
+        "max_size": 50
+      },
+      "valid": false,
+      "code": "range.too_large",
+      "details": {
+        "max": 50
+      }
+    },
+    {
+      "description": "base option max_size: zero",
+      "input": "10.0.0.1-10.0.0.2",
+      "options": {
+        "subnets": [
+          "192.168.0.0/16"
+        ],
+        "max_size": 0
+      },
+      "raises": true
     }
   ]
 }
