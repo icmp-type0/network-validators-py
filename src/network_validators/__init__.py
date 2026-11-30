@@ -26,7 +26,7 @@ from .relations import (
 )
 from .subnet import validate_ip_interface, validate_netmask, validate_private_subnet, validate_subnet
 
-__version__ = "0.2.0rc1"
+__version__ = "0.2.0"
 SPEC_VERSION = "0.2.0"
 
 

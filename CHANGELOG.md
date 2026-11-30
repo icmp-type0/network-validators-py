@@ -4,6 +4,16 @@ All notable changes to the specification and both packages, which share one vers
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
+Version 0.2: addresses and subnets. Everything new is behind new options or validators, so existing calls give the same results as in 0.1. The specification is 0.2.0, with 57 error codes and 864 shared test cases that both packages pass. There are no changes since 0.2.0-rc.1; its section of the [changelog](https://github.com/icmp-type0/network-validators-py/blob/main/CHANGELOG.md) lists everything in detail. In short:
+
+- **Address classes** ([SPEC §2.7](https://github.com/icmp-type0/network-validators-py/blob/main/spec/SPEC.md#27-address-classes)) such as `loopback`, `link_local`, `multicast`, `documentation` and `reserved`, exported as `ADDRESS_CLASSES`. Reject them with the new `reject_classes` option on `ip_address`, `private_ip_address` and `host`.
+- `public_ip_address`: not unspecified, not private and in no class. The error says which class the address is in.
+- `ip_interface` for `10.0.0.5/24`, which rejects the network and broadcast addresses, and `min_prefix` / `max_prefix` on the subnet validators.
+- Short IPv4 ranges (`10.0.0.1-50`, with `allow_short`) and `max_size` on `ip_range`.
+- The relationship validators take the options of their base validator, and `ip_in_subnets` has `require_usable`.
+
 ## [0.2.0-rc.1] - 2026-11-29
 
 First release candidate of version 0.2: addresses and subnets. Everything new is behind new options or validators, so existing calls give the same results as in 0.1. The specification is now 0.2.0, with 57 error codes and 864 shared test cases that both packages pass.
@@ -74,7 +84,8 @@ First release candidate of the specification and both packages.
 - Python package `network-validators`: Python 3.11+, no dependencies, type hints included.
 - npm package `network-validators`: ESM with TypeScript types, Node 22+, no dependencies.
 
-[Unreleased]: https://github.com/icmp-type0/network-validators-py/compare/v0.2.0-rc.1...HEAD
+[Unreleased]: https://github.com/icmp-type0/network-validators-py/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/icmp-type0/network-validators-py/releases/tag/v0.2.0
 [0.2.0-rc.1]: https://github.com/icmp-type0/network-validators-py/releases/tag/v0.2.0-rc.1
 [0.1.0]: https://github.com/icmp-type0/network-validators-py/releases/tag/v0.1.0
 [0.1.0-rc.1]: https://github.com/icmp-type0/network-validators-py/releases/tag/v0.1.0-rc.1

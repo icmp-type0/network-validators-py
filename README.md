@@ -6,12 +6,12 @@ Validators for network-related input: IP addresses, subnets, IP ranges, hostname
 - Strict about common traps: IPv4 leading zeros (CVE-2021-29921), non-ASCII digits, surrounding whitespace, IPv6 zone IDs.
 - Behaves the same as the [TypeScript package](https://www.npmjs.com/package/network-validators). Both follow one [specification](https://github.com/icmp-type0/network-validators-py/blob/main/spec/SPEC.md) and run the same test cases.
 
-> Status: 0.2.0 release candidate; the current stable version is 0.1.0. Before 1.0, a minor version (0.2, 0.3, …) may include breaking changes. Every change is listed in the [changelog](https://github.com/icmp-type0/network-validators-py/blob/main/CHANGELOG.md).
+> Status: 0.2. Before 1.0, a minor version (0.2, 0.3, …) may include breaking changes. Every change is listed in the [changelog](https://github.com/icmp-type0/network-validators-py/blob/main/CHANGELOG.md).
 
 ## Install
 
 ```sh
-pip install --pre network-validators   # --pre for the 0.2.0 release candidate; without it you get 0.1.0
+pip install network-validators
 ```
 
 ## Usage
